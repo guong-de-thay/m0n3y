@@ -298,6 +298,23 @@ void main() {
       expect(emitted.last, 1000000);
     });
 
+    test('watchTotalsUntil từ chối yearMonth sai định dạng YYYY-MM', () {
+      for (final invalid in [
+        '',
+        '2026-9',
+        '2026-00',
+        '2026-13',
+        '11-2026',
+        '2026/11',
+      ]) {
+        expect(
+          () => db.transactionsDao.watchTotalsUntil(invalid),
+          throwsArgumentError,
+          reason: 'Phải từ chối giá trị "$invalid"',
+        );
+      }
+    });
+
     test('cơ cấu danh mục chỉ cộng đúng loại và tháng, lớn → nhỏ', () async {
       await add(DateTime(2026, 11, 1), 100000, category: 'Ăn uống');
       await add(DateTime(2026, 11, 2), 50000, category: 'Ăn uống');

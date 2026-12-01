@@ -163,9 +163,18 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
   /// Tổng thu/chi toàn thời gian (số dư = thu - chi).
   Stream<MonthTotals> watchAllTimeTotals() => _watchTotals();
 
+  static final RegExp _yearMonthPattern = RegExp(r'^(\d{4})-(0[1-9]|1[0-2])$');
+
   /// Tổng thu/chi lũy kế từ đầu đến hết tháng [yearMonth] (`YYYY-MM`), cho thẻ
   /// "Số dư" trên Dashboard. Lọc theo `year_month` (I3), SUM trên INTEGER (I1).
   Stream<MonthTotals> watchTotalsUntil(String yearMonth) {
+    if (!_yearMonthPattern.hasMatch(yearMonth)) {
+      throw ArgumentError.value(
+        yearMonth,
+        'yearMonth',
+        'Tháng phải có dạng YYYY-MM',
+      );
+    }
     return _watchTotals(
       where: transactions.yearMonth.isSmallerOrEqualValue(yearMonth),
     );
@@ -213,9 +222,8 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
 
   /// Danh sách `YYYY-MM` từ [fromYm] đến [toYm]; rỗng nếu [fromYm] > [toYm].
   List<String> _monthsBetween(String fromYm, String toYm) {
-    final re = RegExp(r'^(\d{4})-(0[1-9]|1[0-2])$');
-    final a = re.firstMatch(fromYm);
-    final b = re.firstMatch(toYm);
+    final a = _yearMonthPattern.firstMatch(fromYm);
+    final b = _yearMonthPattern.firstMatch(toYm);
     if (a == null || b == null) {
       throw ArgumentError('Tháng phải có dạng YYYY-MM: $fromYm, $toYm');
     }

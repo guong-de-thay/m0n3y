@@ -34,8 +34,33 @@ class ExcelExportService {
     'Đáng chú ý',
   ];
 
+  /// Bố cục Sheet (chỉ số dòng/cột tính từ 0): dòng 1 tiêu đề, dòng 2 tổng kết,
+  /// dòng 4 tiêu đề bảng, dòng 5 trở đi là dữ liệu.
+  static const _titleRow = 0;
+  static const _summaryRow = 1;
+  static const _headerRow = 3;
+  static const _firstDataRow = 4;
+
+  /// Độ rộng từng cột theo thứ tự [headers]. Cột Ngày/Loại/Số tiền đủ chỗ cho
+  /// số tiền dài (kể cả số âm ở ô Chênh lệch) mà không bị `####`.
+  static const _columnWidths = <double>[7, 14, 14, 22, 18, 40, 14];
+
   static final _dateFormat = DateFormat('dd/MM/yyyy');
-  static final _moneyFormat = NumberFormat.decimalPattern('vi_VN');
+
+  static final _boldStyle = CellStyle(bold: true);
+  static final _headerStyle = CellStyle(
+    bold: true,
+    horizontalAlign: HorizontalAlign.Center,
+    backgroundColorHex: ExcelColor.fromHexString('#DDEBF7'),
+  );
+  static final _labelStyle = CellStyle(
+    bold: true,
+    horizontalAlign: HorizontalAlign.Right,
+  );
+
+  /// `#,##0`: Excel tự đổi dấu phân cách theo vùng của máy (1.250.000 ở máy
+  /// tiếng Việt) mà ô vẫn là số.
+  static final _moneyStyle = CellStyle(numberFormat: NumFormat.standard_3);
 
   /// Chống CSV/Excel Formula Injection: chuỗi bắt đầu bằng `= + - @ \t \r`
   /// được thêm `'` ở đầu.
@@ -74,7 +99,6 @@ class ExcelExportService {
     }
 
     final excel = Excel.createExcel();
-    final bold = CellStyle(bold: true);
 
     for (final entry in byMonth.entries) {
       final name = entry.key;
@@ -91,41 +115,49 @@ class ExcelExportService {
         }
       }
 
-      final title = sheet.cell(
-        CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
-      );
-      title.value = TextCellValue(
-        'BÁO CÁO THU CHI THÁNG ${name.replaceFirst('-', '/')}',
-      );
-      title.cellStyle = bold;
+      for (var c = 0; c < _columnWidths.length; c++) {
+        sheet.setColumnWidth(c, _columnWidths[c]);
+      }
 
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-          .value = TextCellValue(
-        'Tổng Thu: ${_money(income)} VNĐ | Tổng Chi: ${_money(expense)} VNĐ'
-        ' | Chênh lệch (Dư): ${_money(income - expense)} VNĐ',
+      _put(
+        sheet,
+        0,
+        _titleRow,
+        TextCellValue('BÁO CÁO THU CHI THÁNG ${name.replaceFirst('-', '/')}'),
+        _boldStyle,
       );
+
+      // Dòng 2: mỗi nhãn một ô, mỗi số một ô (số nguyên thật, I1) để người
+      // dùng tham chiếu/SUM được thay vì một chuỗi dài dồn trong một ô.
+      _putSummary(sheet, 1, 'Tổng Thu', income);
+      _putSummary(sheet, 3, 'Tổng Chi', expense);
+      _putSummary(sheet, 5, 'Chênh lệch (Dư)', income - expense);
 
       for (var c = 0; c < headers.length; c++) {
-        final cell = sheet.cell(
-          CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 3),
-        );
-        cell.value = TextCellValue(headers[c]);
-        cell.cellStyle = bold;
+        _put(sheet, c, _headerRow, TextCellValue(headers[c]), _headerStyle);
       }
 
       for (var i = 0; i < list.length; i++) {
         final t = list[i];
         final tx = t.transaction;
-        sheet.appendRow([
-          IntCellValue(i + 1),
+        final row = _firstDataRow + i;
+        _put(sheet, 0, row, IntCellValue(i + 1));
+        _put(
+          sheet,
+          1,
+          row,
           TextCellValue(_dateFormat.format(tx.transactionDate)),
+        );
+        _put(
+          sheet,
+          2,
+          row,
           TextCellValue(tx.type == TxType.income ? 'Thu' : 'Chi'),
-          TextCellValue(sanitize(t.category.name)),
-          IntCellValue(tx.amount),
-          TextCellValue(sanitize(tx.note)),
-          TextCellValue(tx.isNotable ? '*' : ''),
-        ]);
+        );
+        _put(sheet, 3, row, TextCellValue(sanitize(t.category.name)));
+        _put(sheet, 4, row, IntCellValue(tx.amount), _moneyStyle);
+        _put(sheet, 5, row, TextCellValue(sanitize(tx.note)));
+        _put(sheet, 6, row, TextCellValue(tx.isNotable ? '*' : ''));
       }
     }
 
@@ -158,5 +190,34 @@ class ExcelExportService {
     }
   }
 
-  static String _money(int v) => _moneyFormat.format(v);
+  static void _put(
+    Sheet sheet,
+    int column,
+    int row,
+    CellValue value, [
+    CellStyle? style,
+  ]) {
+    final cell = sheet.cell(
+      CellIndex.indexByColumnRow(columnIndex: column, rowIndex: row),
+    );
+    cell.value = value;
+    if (style != null) cell.cellStyle = style;
+  }
+
+  /// Nhãn ở cột [labelColumn], số ở cột kế bên, cùng dòng tổng kết.
+  static void _putSummary(
+    Sheet sheet,
+    int labelColumn,
+    String label,
+    int amount,
+  ) {
+    _put(sheet, labelColumn, _summaryRow, TextCellValue(label), _labelStyle);
+    _put(
+      sheet,
+      labelColumn + 1,
+      _summaryRow,
+      IntCellValue(amount),
+      _moneyStyle,
+    );
+  }
 }

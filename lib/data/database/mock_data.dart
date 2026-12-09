@@ -90,5 +90,22 @@ Future<void> seedMockData(AppDatabase db) async {
     await add(2026, 11, 19, e, 'Sức khỏe', 540000, 'Vitamin và thuốc');
     await add(2026, 11, 21, e, 'Di chuyển', 60000, 'Grab');
     await add(2026, 11, 22, e, 'Ăn uống', 135000, 'Cơm trưa văn phòng');
+
+    // ---- Chi tiêu cố định, áp dụng từ tháng 11/2026. Các khoản này chưa được
+    // tick nên từ tháng 12 trở đi hiện ở mục "Chuyển từ tháng trước".
+    Future<void> fixed(String name, String category, int amount) async {
+      await db.fixedExpensesDao.insertFixedExpense(
+        name: name,
+        categoryId: await db.categoriesDao.getOrCreateByName(
+          name: category,
+          type: e,
+        ),
+        amount: amount,
+        startYearMonth: '2026-11',
+      );
+    }
+
+    await fixed('Internet', 'Hóa đơn & Tiện ích', 250000);
+    await fixed('Phòng gym', 'Sức khỏe', 400000);
   });
 }

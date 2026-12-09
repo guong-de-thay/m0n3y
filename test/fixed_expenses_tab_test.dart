@@ -383,5 +383,115 @@ void main() {
       expect(find.text('Internet'), findsNothing);
       expect(await allTx(tester), hasLength(1));
     });
+
+    // ---------------------------------------------------------- Thẻ KPI
+
+    Finder inKpi(String key, String text) => find.descendant(
+      of: find.byKey(ValueKey(key)),
+      matching: find.text(text),
+    );
+
+    Future<void> addIncome(WidgetTester tester, DateTime date, int amount) =>
+        tester.runAsync(() async {
+          final catId = await db.categoriesDao.getOrCreateByName(
+            name: 'Lương',
+            type: TxType.income,
+          );
+          await db.transactionsDao.insertTransaction(
+            NewTransaction(
+              transactionDate: date,
+              type: TxType.income,
+              categoryId: catId,
+              amount: amount,
+            ),
+          );
+        });
+
+    testWidgets('thẻ Còn phải trả: chưa có khoản nào thì "Chưa thiết lập"', (
+      tester,
+    ) async {
+      await pumpDashboard(tester, DateTime(2026, 12, 15));
+
+      expect(inKpi('kpi_owed', 'Còn phải trả'), findsOneWidget);
+      expect(inKpi('kpi_owed', 'Chưa thiết lập'), findsOneWidget);
+      expect(inKpi('kpi_owed', 'Thêm ở tab Chi tiêu cố định'), findsOneWidget);
+    });
+
+    testWidgets(
+      'thẻ Còn phải trả: số còn nợ và dư sau khi trừ, số dư thực giữ nguyên',
+      (tester) async {
+        await addIncome(tester, DateTime(2026, 12, 1), 1000000);
+        await addExpense(tester, amount: 300000, start: '2026-12');
+        await pumpDashboard(tester, DateTime(2026, 12, 15));
+
+        expect(inKpi('kpi_owed', '300.000 ₫'), findsOneWidget);
+        expect(inKpi('kpi_owed', 'Dư sau khi trừ: 700.000 ₫'), findsOneWidget);
+        expect(
+          inKpi('kpi_balance', '1.000.000 ₫'),
+          findsOneWidget,
+          reason: 'số dư thực chưa trừ khoản chưa tick',
+        );
+      },
+    );
+
+    testWidgets('thẻ Còn phải trả: dư sau khi trừ âm vẫn hiện số âm', (
+      tester,
+    ) async {
+      await addIncome(tester, DateTime(2026, 12, 1), 100000);
+      await addExpense(tester, amount: 300000, start: '2026-12');
+      await pumpDashboard(tester, DateTime(2026, 12, 15));
+
+      expect(inKpi('kpi_owed', 'Dư sau khi trừ: -200.000 ₫'), findsOneWidget);
+    });
+
+    testWidgets(
+      'tick đã trả hết: thẻ hiện "Đã thanh toán các khoản chi cố định", số dư thực giảm',
+      (tester) async {
+        await addIncome(tester, DateTime(2026, 12, 1), 1000000);
+        final id = await addExpense(tester, amount: 300000, start: '2026-12');
+        await pumpDashboard(tester, DateTime(2026, 12, 15));
+        expect(inKpi('kpi_balance', '1.000.000 ₫'), findsOneWidget);
+
+        await openFixedTab(tester);
+        await tester.tap(check(id, '2026-12'));
+        await flush(tester);
+        await tester.tap(find.text('Tổng quan'));
+        await flush(tester);
+
+        expect(
+          inKpi('kpi_owed', 'Đã thanh toán các khoản chi cố định'),
+          findsOneWidget,
+        );
+        expect(inKpi('kpi_balance', '700.000 ₫'), findsOneWidget);
+      },
+    );
+
+    testWidgets('thẻ Còn phải trả: báo số khoản chờ xác nhận ở tháng sau', (
+      tester,
+    ) async {
+      await addExpense(
+        tester,
+        amount: 300000,
+        start: '2026-12',
+        end: '2026-12',
+      );
+      await pumpDashboard(tester, DateTime(2027, 1, 10));
+
+      expect(inKpi('kpi_owed', '0 ₫'), findsOneWidget);
+      expect(inKpi('kpi_owed', '1 khoản chờ bạn xác nhận'), findsOneWidget);
+    });
+
+    testWidgets('thẻ Còn phải trả cùng cỡ và ngang hàng thẻ Số dư', (
+      tester,
+    ) async {
+      await addExpense(tester, start: '2026-12');
+      await pumpDashboard(tester, DateTime(2026, 12, 15));
+
+      final balance = tester.getRect(find.byKey(const ValueKey('kpi_balance')));
+      final owedRect = tester.getRect(find.byKey(const ValueKey('kpi_owed')));
+      expect(owedRect.width, balance.width);
+      expect(owedRect.height, balance.height);
+      expect(owedRect.top, balance.top);
+    });
   });
 }

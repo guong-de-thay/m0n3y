@@ -297,6 +297,7 @@ class _SummaryCard extends StatelessWidget {
     }
 
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Row(

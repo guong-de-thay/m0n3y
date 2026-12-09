@@ -1,6 +1,6 @@
 # Thiết kế: Chi tiêu cố định hàng tháng
 
-Ngày 09/12/2026. Bản 3 (thêm hỏi ngày thanh toán, nhắc cuối tháng và danh sách cải thiện sau). Trạng thái: **đã được người dùng duyệt ngày 09/12/2026**, bắt đầu code.
+Ngày 09/12/2026. Bản 3 (thêm hỏi ngày thanh toán, nhắc cuối tháng và danh sách cải thiện sau). Trạng thái: **đã được người dùng duyệt ngày 09/12/2026 và đã triển khai** trên nhánh `feat/chi-tieu-co-dinh` (DB schema v2, quy tắc chuyển tháng, tab, thẻ KPI, nhắc cuối tháng).
 
 ## 1. Mục đích
 

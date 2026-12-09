@@ -108,45 +108,52 @@ sửa trong một PR riêng và chạy lại `build_runner`.
 Đây là bản chụp tiến độ để phiên mới không phải khám phá lại repo. Nếu mâu thuẫn
 với code/`git log`, tin code và `git log`, rồi sửa mục này.
 
-Cập nhật ngày 26/11/2026.
+Cập nhật ngày 09/12/2026.
 
-- Nhánh đang làm: `feat/dashboard-va-bieu-do` (PR #12), tách từ
-  `feat/so-du-luy-ke` (PR #11). Dev làm thay phần code Dashboard/Theme/Utils của PO.
-- **Đã có trên `develop`** (đã gộp PR #1–#8 và #10; 99 test):
+- Nhánh đang làm: `feat/chi-tieu-co-dinh`, tách từ `develop`, 5 commit, chưa mở PR.
+  Hiện chỉ một người làm; không cần chia vai khi làm việc, nhưng giữ nguyên tiêu chí
+  3 người trong các file thống kê/nghiệm thu.
+- **Đã có trên `develop`** (đã gộp PR #1–#12, gồm #9 test CSV, #11 số dư lũy kế,
+  #12 Dashboard):
   - `lib/data/`: schema Drift, `CategoriesDao`, `TransactionsDao`,
     `TransactionRepository`, `SettingsRepository`, `SyncRepository`
     (ghi lô CSV trong một transaction), `mock_data.dart`, `data_providers.dart`.
   - `lib/features/icloud_sync/`, `lib/features/excel_export/`: service,
     controller, `SyncFeedbackListener`, `ExportFeedbackListener`.
-  - `lib/core/widgets/`: `DesktopShell`, `TopActionBar` (Tester, PR #8).
-  - `lib/features/transactions/`, `lib/features/calendar_view/` (Tester, PR #8 và
-    PR #10: bắt lỗi xóa, tự đảo khoảng ngày lọc).
-  - CI GitHub Actions (PR #7): format, analyze, test trên Ubuntu cho mọi PR.
-  - Tài liệu: README mục 3 và 4 (3 sơ đồ mermaid, PR #6),
-    `docs/BAO_CAO_NGHIEM_THU.md` (PR #5), `docs/ban-do-du-an.html` (PR #2, #4).
-- **PR đang mở:**
-  - #11 `feat/so-du-luy-ke`: `watchTotalsUntil` (số dư lũy kế đến hết một tháng).
-    Phải gộp trước #12.
-  - #12 `feat/dashboard-va-bieu-do`: `core/theme` (`AppTheme`, `AppColors`),
-    `core/utils/formatters.dart`, màn Dashboard (bộ chọn tháng, 3 KPI, biểu đồ cột,
-    PieChart, Visual Notes), `icloud_sync/presentation/csv_path_dialog.dart`,
-    cập nhật tài liệu; 119 test.
-  - #9 (Tester) `test/csv-edge-cases`: Dev đã Approve (26/11), chờ Tester gộp. Tester đã
-    thêm `.gitattributes` (`test/fixtures/*.csv -text`) để fixture giữ LF khi checkout
-    trên Windows; bản checkout mới chạy 102 test xanh. Sau khi #9 vào `develop`, ai đã
-    checkout fixture từ trước (như `pending_transactions_nghiem_thu.csv`, đang CRLF)
-    phải xóa `test/fixtures/*.csv` rồi `git checkout -- test/fixtures/`, nếu không Git
-    báo file đã sửa.
-- **Chưa có:** nút Sync/Xuất Excel chưa nối. `lib/app.dart` chưa truyền
-  `onSyncCsv`/`onExportExcel` vào `DesktopShell` và chưa bọc
-  `SyncFeedbackListener`/`ExportFeedbackListener`, nên bấm nút chỉ hiện "Sắp có".
-  `main` mới có tài liệu.
-- **Việc tiếp theo:** (1) review rồi gộp #11, #12; Tester gộp #9; (2) Dev: PR gắn Sync/Export
-  vào `DesktopShell` (sau khi #12 vào `develop`, vì cùng sửa `lib/app.dart`);
-  (3) Tester: chuyển `transaction_formatters.dart` sang `core/utils/formatters.dart`;
-  (4) chạy tay Golden Path (kể cả mở xlsx bằng Excel thật), điền mục 7 báo cáo
-  nghiệm thu và README mục 6; (5) cân nhắc chuẩn hóa `\r\n` thành `\n` trong ghi chú
-  khi sync CSV; (6) PR `develop` → `main`, gắn tag `v1.0.0-mvp`.
+  - `lib/core/widgets/`: `DesktopShell`, `TopActionBar`; `lib/core/theme/`
+    (`AppTheme`, `AppColors`); `lib/core/utils/formatters.dart`.
+  - `lib/features/transactions/`, `lib/features/calendar_view/`,
+    `lib/features/dashboard/` (bộ chọn tháng, KPI, biểu đồ cột, PieChart, Visual Notes).
+  - CI GitHub Actions: format, analyze, test trên Ubuntu cho mọi PR.
+  - Tài liệu: README mục 3 và 4, `docs/BAO_CAO_NGHIEM_THU.md`, `docs/ban-do-du-an.html`.
+- **Trên nhánh `feat/chi-tieu-co-dinh`** (184 test xanh, thiết kế ở
+  `docs/thiet-ke-chi-tieu-co-dinh.md`): chi tiêu cố định hàng tháng.
+  - DB: schema **v2** (bảng `fixed_expenses`, `fixed_expense_entries`, có `onUpgrade`
+    từ v1), `FixedExpensesDao`, `FixedExpenseRepository`, `TxSource.fixedExpense`.
+    Tick "Đã trả" ghi một giao dịch Chi thật + một dòng trạng thái (nguyên tử); xóa
+    giao dịch đó ở màn Transactions thì khoản tự về chưa tick (FK cascade).
+  - Quy tắc chuyển tháng thuần ở `fixed_expenses/domain/fixed_expense_month_view.dart`:
+    khoản chưa tick của tháng trước hiện "Bạn đã trả chưa?" (Đã trả / Chưa trả /
+    Không cần trả nữa); "Chưa trả" giữ đến khi xử lý; khoản chờ xác nhận chưa tính vào
+    "Còn phải trả". Ngày thanh toán không trước mùng 1 tháng gốc, không sau hôm nay.
+  - UI: Dashboard có 2 tab (Tổng quan | Chi tiêu cố định), thẻ KPI thứ 4 "Còn phải trả"
+    ngang thẻ Số dư, biểu ngữ nhắc 3 ngày cuối tháng. Mock data có 2 khoản từ 11/2026.
+  - Chưa làm (đã ghi ở mục 10 của tài liệu thiết kế): sửa ngày/tháng tự do, ảnh chụp
+    số tiền theo từng tháng gốc (hiện khoản chuyển tháng lấy số tiền hiện tại của khoản mẫu),
+    thông báo Windows ngoài app. `dashboardTodayProvider` tính một lần nên app mở qua
+    nửa đêm sẽ lệch ngày đến khi khởi động lại.
+  - **Trước khi chạy bản này trên DB thật, sao lưu `m0n3y.sqlite`**: lần mở đầu sẽ nâng
+    schema v1 lên v2, không có đường quay lại.
+- **PR đang mở:** #13 `feat/noi-sync-export` (nối nút Sync/Xuất Excel vào `DesktopShell`
+  và bọc `SyncFeedbackListener`/`ExportFeedbackListener` ở `lib/app.dart`). Trước khi
+  gộp #13, nút Sync/Xuất Excel trên `develop` vẫn chỉ hiện "Sắp có". `main` mới có tài liệu.
+- **Việc tiếp theo:** (1) review và gộp #13; (2) mở PR cho `feat/chi-tieu-co-dinh`
+  vào `develop`; (3) sửa bố cục Excel: dòng 2 tổng kết đang dồn trong một ô, dòng 4 chưa
+  đặt độ rộng cột và định dạng số tiền (làm riêng, một nhánh `fix/` khác);
+  (4) chuyển `transaction_formatters.dart` sang `core/utils/formatters.dart`;
+  (5) chạy tay Golden Path (kể cả mở xlsx bằng Excel thật), điền mục 7 báo cáo
+  nghiệm thu và README mục 6; (6) cân nhắc chuẩn hóa `\r\n` thành `\n` trong ghi chú
+  khi sync CSV; (7) PR `develop` → `main`, gắn tag `v1.0.0-mvp`.
 - Đồng bộ local với remote sau mỗi PR đã gộp: `git fetch --prune`,
   `git fetch origin develop:develop`, rồi `git branch -d <nhánh đã gộp>`.
 - Chạy `flutter` trên máy này: `D:\flutter\bin` chưa nằm trong PATH của shell,
@@ -156,7 +163,8 @@ Cập nhật ngày 26/11/2026.
   Roboto và MaterialIcons bằng `FontLoader` từ
   `<flutter>/bin/cache/artifacts/material_fonts`, chụp `RepaintBoundary.toImage()`
   ra PNG rồi mở ảnh xem. Đóng DB ở `tearDown`, không đóng trong `runAsync`, vì
-  đóng trong `runAsync` làm test treo. Xóa test tạm, không commit.
+  đóng trong `runAsync` làm test treo; ghi file PNG cũng phải bọc trong `runAsync`.
+  Xóa test tạm, không commit.
 - Quy trình kết phiên: chạy mục 4, commit theo mục 5, rồi cập nhật mục này.
 - Tiếp tục đúng mạch: `claude -c`; chọn phiên cũ: `claude -r`.
 

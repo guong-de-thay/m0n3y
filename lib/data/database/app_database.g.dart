@@ -1759,12 +1759,941 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   }
 }
 
+class $FixedExpensesTable extends FixedExpenses
+    with TableInfo<$FixedExpensesTable, FixedExpenseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FixedExpensesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES categories (id)',
+    ),
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startYearMonthMeta = const VerificationMeta(
+    'startYearMonth',
+  );
+  @override
+  late final GeneratedColumn<String> startYearMonth = GeneratedColumn<String>(
+    'start_year_month',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endYearMonthMeta = const VerificationMeta(
+    'endYearMonth',
+  );
+  @override
+  late final GeneratedColumn<String> endYearMonth = GeneratedColumn<String>(
+    'end_year_month',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    categoryId,
+    amount,
+    startYearMonth,
+    endYearMonth,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fixed_expenses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FixedExpenseRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('start_year_month')) {
+      context.handle(
+        _startYearMonthMeta,
+        startYearMonth.isAcceptableOrUnknown(
+          data['start_year_month']!,
+          _startYearMonthMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startYearMonthMeta);
+    }
+    if (data.containsKey('end_year_month')) {
+      context.handle(
+        _endYearMonthMeta,
+        endYearMonth.isAcceptableOrUnknown(
+          data['end_year_month']!,
+          _endYearMonthMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FixedExpenseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FixedExpenseRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      startYearMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_year_month'],
+      )!,
+      endYearMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_year_month'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FixedExpensesTable createAlias(String alias) {
+    return $FixedExpensesTable(attachedDatabase, alias);
+  }
+}
+
+class FixedExpenseRow extends DataClass implements Insertable<FixedExpenseRow> {
+  final int id;
+  final String name;
+  final int categoryId;
+
+  /// VNĐ, INTEGER — TUYỆT ĐỐI KHÔNG dùng Real (bất biến I1).
+  final int amount;
+
+  /// `YYYY-MM` tháng đầu tiên áp dụng (mặc định là tháng tạo).
+  final String startYearMonth;
+
+  /// `YYYY-MM` tháng cuối còn áp dụng; `null` là đang dùng.
+  final String? endYearMonth;
+  final DateTime createdAt;
+  const FixedExpenseRow({
+    required this.id,
+    required this.name,
+    required this.categoryId,
+    required this.amount,
+    required this.startYearMonth,
+    this.endYearMonth,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['category_id'] = Variable<int>(categoryId);
+    map['amount'] = Variable<int>(amount);
+    map['start_year_month'] = Variable<String>(startYearMonth);
+    if (!nullToAbsent || endYearMonth != null) {
+      map['end_year_month'] = Variable<String>(endYearMonth);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  FixedExpensesCompanion toCompanion(bool nullToAbsent) {
+    return FixedExpensesCompanion(
+      id: Value(id),
+      name: Value(name),
+      categoryId: Value(categoryId),
+      amount: Value(amount),
+      startYearMonth: Value(startYearMonth),
+      endYearMonth: endYearMonth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endYearMonth),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory FixedExpenseRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FixedExpenseRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      categoryId: serializer.fromJson<int>(json['categoryId']),
+      amount: serializer.fromJson<int>(json['amount']),
+      startYearMonth: serializer.fromJson<String>(json['startYearMonth']),
+      endYearMonth: serializer.fromJson<String?>(json['endYearMonth']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'categoryId': serializer.toJson<int>(categoryId),
+      'amount': serializer.toJson<int>(amount),
+      'startYearMonth': serializer.toJson<String>(startYearMonth),
+      'endYearMonth': serializer.toJson<String?>(endYearMonth),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  FixedExpenseRow copyWith({
+    int? id,
+    String? name,
+    int? categoryId,
+    int? amount,
+    String? startYearMonth,
+    Value<String?> endYearMonth = const Value.absent(),
+    DateTime? createdAt,
+  }) => FixedExpenseRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    categoryId: categoryId ?? this.categoryId,
+    amount: amount ?? this.amount,
+    startYearMonth: startYearMonth ?? this.startYearMonth,
+    endYearMonth: endYearMonth.present ? endYearMonth.value : this.endYearMonth,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  FixedExpenseRow copyWithCompanion(FixedExpensesCompanion data) {
+    return FixedExpenseRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      startYearMonth: data.startYearMonth.present
+          ? data.startYearMonth.value
+          : this.startYearMonth,
+      endYearMonth: data.endYearMonth.present
+          ? data.endYearMonth.value
+          : this.endYearMonth,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FixedExpenseRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('amount: $amount, ')
+          ..write('startYearMonth: $startYearMonth, ')
+          ..write('endYearMonth: $endYearMonth, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    categoryId,
+    amount,
+    startYearMonth,
+    endYearMonth,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FixedExpenseRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.categoryId == this.categoryId &&
+          other.amount == this.amount &&
+          other.startYearMonth == this.startYearMonth &&
+          other.endYearMonth == this.endYearMonth &&
+          other.createdAt == this.createdAt);
+}
+
+class FixedExpensesCompanion extends UpdateCompanion<FixedExpenseRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<int> categoryId;
+  final Value<int> amount;
+  final Value<String> startYearMonth;
+  final Value<String?> endYearMonth;
+  final Value<DateTime> createdAt;
+  const FixedExpensesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.startYearMonth = const Value.absent(),
+    this.endYearMonth = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  FixedExpensesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required int categoryId,
+    required int amount,
+    required String startYearMonth,
+    this.endYearMonth = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : name = Value(name),
+       categoryId = Value(categoryId),
+       amount = Value(amount),
+       startYearMonth = Value(startYearMonth);
+  static Insertable<FixedExpenseRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<int>? categoryId,
+    Expression<int>? amount,
+    Expression<String>? startYearMonth,
+    Expression<String>? endYearMonth,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (categoryId != null) 'category_id': categoryId,
+      if (amount != null) 'amount': amount,
+      if (startYearMonth != null) 'start_year_month': startYearMonth,
+      if (endYearMonth != null) 'end_year_month': endYearMonth,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  FixedExpensesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<int>? categoryId,
+    Value<int>? amount,
+    Value<String>? startYearMonth,
+    Value<String?>? endYearMonth,
+    Value<DateTime>? createdAt,
+  }) {
+    return FixedExpensesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      categoryId: categoryId ?? this.categoryId,
+      amount: amount ?? this.amount,
+      startYearMonth: startYearMonth ?? this.startYearMonth,
+      endYearMonth: endYearMonth ?? this.endYearMonth,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<int>(categoryId.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (startYearMonth.present) {
+      map['start_year_month'] = Variable<String>(startYearMonth.value);
+    }
+    if (endYearMonth.present) {
+      map['end_year_month'] = Variable<String>(endYearMonth.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FixedExpensesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('amount: $amount, ')
+          ..write('startYearMonth: $startYearMonth, ')
+          ..write('endYearMonth: $endYearMonth, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FixedExpenseEntriesTable extends FixedExpenseEntries
+    with TableInfo<$FixedExpenseEntriesTable, FixedExpenseEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FixedExpenseEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _fixedExpenseIdMeta = const VerificationMeta(
+    'fixedExpenseId',
+  );
+  @override
+  late final GeneratedColumn<int> fixedExpenseId = GeneratedColumn<int>(
+    'fixed_expense_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES fixed_expenses (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _yearMonthMeta = const VerificationMeta(
+    'yearMonth',
+  );
+  @override
+  late final GeneratedColumn<String> yearMonth = GeneratedColumn<String>(
+    'year_month',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<FixedEntryStatus, String> status =
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<FixedEntryStatus>(
+        $FixedExpenseEntriesTable.$converterstatus,
+      );
+  static const VerificationMeta _resolvedYearMonthMeta = const VerificationMeta(
+    'resolvedYearMonth',
+  );
+  @override
+  late final GeneratedColumn<String> resolvedYearMonth =
+      GeneratedColumn<String>(
+        'resolved_year_month',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    fixedExpenseId,
+    yearMonth,
+    status,
+    resolvedYearMonth,
+    transactionId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fixed_expense_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FixedExpenseEntryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('fixed_expense_id')) {
+      context.handle(
+        _fixedExpenseIdMeta,
+        fixedExpenseId.isAcceptableOrUnknown(
+          data['fixed_expense_id']!,
+          _fixedExpenseIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fixedExpenseIdMeta);
+    }
+    if (data.containsKey('year_month')) {
+      context.handle(
+        _yearMonthMeta,
+        yearMonth.isAcceptableOrUnknown(data['year_month']!, _yearMonthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_yearMonthMeta);
+    }
+    if (data.containsKey('resolved_year_month')) {
+      context.handle(
+        _resolvedYearMonthMeta,
+        resolvedYearMonth.isAcceptableOrUnknown(
+          data['resolved_year_month']!,
+          _resolvedYearMonthMeta,
+        ),
+      );
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {fixedExpenseId, yearMonth},
+  ];
+  @override
+  FixedExpenseEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FixedExpenseEntryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      fixedExpenseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fixed_expense_id'],
+      )!,
+      yearMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}year_month'],
+      )!,
+      status: $FixedExpenseEntriesTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
+      resolvedYearMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resolved_year_month'],
+      ),
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      ),
+    );
+  }
+
+  @override
+  $FixedExpenseEntriesTable createAlias(String alias) {
+    return $FixedExpenseEntriesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<FixedEntryStatus, String, String> $converterstatus =
+      const EnumNameConverter<FixedEntryStatus>(FixedEntryStatus.values);
+}
+
+class FixedExpenseEntryRow extends DataClass
+    implements Insertable<FixedExpenseEntryRow> {
+  final int id;
+  final int fixedExpenseId;
+
+  /// `YYYY-MM` tháng gốc của khoản.
+  final String yearMonth;
+  final FixedEntryStatus status;
+
+  /// `YYYY-MM` tháng xác nhận đã trả hoặc không cần trả; `null` khi `unpaid`.
+  final String? resolvedYearMonth;
+
+  /// Giao dịch Chi đã tạo khi `paid`. Xóa giao dịch thì dòng này tự xóa theo,
+  /// khoản quay về trạng thái chưa xử lý.
+  final int? transactionId;
+  const FixedExpenseEntryRow({
+    required this.id,
+    required this.fixedExpenseId,
+    required this.yearMonth,
+    required this.status,
+    this.resolvedYearMonth,
+    this.transactionId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['fixed_expense_id'] = Variable<int>(fixedExpenseId);
+    map['year_month'] = Variable<String>(yearMonth);
+    {
+      map['status'] = Variable<String>(
+        $FixedExpenseEntriesTable.$converterstatus.toSql(status),
+      );
+    }
+    if (!nullToAbsent || resolvedYearMonth != null) {
+      map['resolved_year_month'] = Variable<String>(resolvedYearMonth);
+    }
+    if (!nullToAbsent || transactionId != null) {
+      map['transaction_id'] = Variable<int>(transactionId);
+    }
+    return map;
+  }
+
+  FixedExpenseEntriesCompanion toCompanion(bool nullToAbsent) {
+    return FixedExpenseEntriesCompanion(
+      id: Value(id),
+      fixedExpenseId: Value(fixedExpenseId),
+      yearMonth: Value(yearMonth),
+      status: Value(status),
+      resolvedYearMonth: resolvedYearMonth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedYearMonth),
+      transactionId: transactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transactionId),
+    );
+  }
+
+  factory FixedExpenseEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FixedExpenseEntryRow(
+      id: serializer.fromJson<int>(json['id']),
+      fixedExpenseId: serializer.fromJson<int>(json['fixedExpenseId']),
+      yearMonth: serializer.fromJson<String>(json['yearMonth']),
+      status: $FixedExpenseEntriesTable.$converterstatus.fromJson(
+        serializer.fromJson<String>(json['status']),
+      ),
+      resolvedYearMonth: serializer.fromJson<String?>(
+        json['resolvedYearMonth'],
+      ),
+      transactionId: serializer.fromJson<int?>(json['transactionId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'fixedExpenseId': serializer.toJson<int>(fixedExpenseId),
+      'yearMonth': serializer.toJson<String>(yearMonth),
+      'status': serializer.toJson<String>(
+        $FixedExpenseEntriesTable.$converterstatus.toJson(status),
+      ),
+      'resolvedYearMonth': serializer.toJson<String?>(resolvedYearMonth),
+      'transactionId': serializer.toJson<int?>(transactionId),
+    };
+  }
+
+  FixedExpenseEntryRow copyWith({
+    int? id,
+    int? fixedExpenseId,
+    String? yearMonth,
+    FixedEntryStatus? status,
+    Value<String?> resolvedYearMonth = const Value.absent(),
+    Value<int?> transactionId = const Value.absent(),
+  }) => FixedExpenseEntryRow(
+    id: id ?? this.id,
+    fixedExpenseId: fixedExpenseId ?? this.fixedExpenseId,
+    yearMonth: yearMonth ?? this.yearMonth,
+    status: status ?? this.status,
+    resolvedYearMonth: resolvedYearMonth.present
+        ? resolvedYearMonth.value
+        : this.resolvedYearMonth,
+    transactionId: transactionId.present
+        ? transactionId.value
+        : this.transactionId,
+  );
+  FixedExpenseEntryRow copyWithCompanion(FixedExpenseEntriesCompanion data) {
+    return FixedExpenseEntryRow(
+      id: data.id.present ? data.id.value : this.id,
+      fixedExpenseId: data.fixedExpenseId.present
+          ? data.fixedExpenseId.value
+          : this.fixedExpenseId,
+      yearMonth: data.yearMonth.present ? data.yearMonth.value : this.yearMonth,
+      status: data.status.present ? data.status.value : this.status,
+      resolvedYearMonth: data.resolvedYearMonth.present
+          ? data.resolvedYearMonth.value
+          : this.resolvedYearMonth,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FixedExpenseEntryRow(')
+          ..write('id: $id, ')
+          ..write('fixedExpenseId: $fixedExpenseId, ')
+          ..write('yearMonth: $yearMonth, ')
+          ..write('status: $status, ')
+          ..write('resolvedYearMonth: $resolvedYearMonth, ')
+          ..write('transactionId: $transactionId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    fixedExpenseId,
+    yearMonth,
+    status,
+    resolvedYearMonth,
+    transactionId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FixedExpenseEntryRow &&
+          other.id == this.id &&
+          other.fixedExpenseId == this.fixedExpenseId &&
+          other.yearMonth == this.yearMonth &&
+          other.status == this.status &&
+          other.resolvedYearMonth == this.resolvedYearMonth &&
+          other.transactionId == this.transactionId);
+}
+
+class FixedExpenseEntriesCompanion
+    extends UpdateCompanion<FixedExpenseEntryRow> {
+  final Value<int> id;
+  final Value<int> fixedExpenseId;
+  final Value<String> yearMonth;
+  final Value<FixedEntryStatus> status;
+  final Value<String?> resolvedYearMonth;
+  final Value<int?> transactionId;
+  const FixedExpenseEntriesCompanion({
+    this.id = const Value.absent(),
+    this.fixedExpenseId = const Value.absent(),
+    this.yearMonth = const Value.absent(),
+    this.status = const Value.absent(),
+    this.resolvedYearMonth = const Value.absent(),
+    this.transactionId = const Value.absent(),
+  });
+  FixedExpenseEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int fixedExpenseId,
+    required String yearMonth,
+    required FixedEntryStatus status,
+    this.resolvedYearMonth = const Value.absent(),
+    this.transactionId = const Value.absent(),
+  }) : fixedExpenseId = Value(fixedExpenseId),
+       yearMonth = Value(yearMonth),
+       status = Value(status);
+  static Insertable<FixedExpenseEntryRow> custom({
+    Expression<int>? id,
+    Expression<int>? fixedExpenseId,
+    Expression<String>? yearMonth,
+    Expression<String>? status,
+    Expression<String>? resolvedYearMonth,
+    Expression<int>? transactionId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (fixedExpenseId != null) 'fixed_expense_id': fixedExpenseId,
+      if (yearMonth != null) 'year_month': yearMonth,
+      if (status != null) 'status': status,
+      if (resolvedYearMonth != null) 'resolved_year_month': resolvedYearMonth,
+      if (transactionId != null) 'transaction_id': transactionId,
+    });
+  }
+
+  FixedExpenseEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? fixedExpenseId,
+    Value<String>? yearMonth,
+    Value<FixedEntryStatus>? status,
+    Value<String?>? resolvedYearMonth,
+    Value<int?>? transactionId,
+  }) {
+    return FixedExpenseEntriesCompanion(
+      id: id ?? this.id,
+      fixedExpenseId: fixedExpenseId ?? this.fixedExpenseId,
+      yearMonth: yearMonth ?? this.yearMonth,
+      status: status ?? this.status,
+      resolvedYearMonth: resolvedYearMonth ?? this.resolvedYearMonth,
+      transactionId: transactionId ?? this.transactionId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (fixedExpenseId.present) {
+      map['fixed_expense_id'] = Variable<int>(fixedExpenseId.value);
+    }
+    if (yearMonth.present) {
+      map['year_month'] = Variable<String>(yearMonth.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(
+        $FixedExpenseEntriesTable.$converterstatus.toSql(status.value),
+      );
+    }
+    if (resolvedYearMonth.present) {
+      map['resolved_year_month'] = Variable<String>(resolvedYearMonth.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FixedExpenseEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('fixedExpenseId: $fixedExpenseId, ')
+          ..write('yearMonth: $yearMonth, ')
+          ..write('status: $status, ')
+          ..write('resolvedYearMonth: $resolvedYearMonth, ')
+          ..write('transactionId: $transactionId')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $SyncBatchesTable syncBatches = $SyncBatchesTable(this);
   late final $TransactionsTable transactions = $TransactionsTable(this);
+  late final $FixedExpensesTable fixedExpenses = $FixedExpensesTable(this);
+  late final $FixedExpenseEntriesTable fixedExpenseEntries =
+      $FixedExpenseEntriesTable(this);
   late final Index idxTransactionsDate = Index(
     'idx_transactions_date',
     'CREATE INDEX idx_transactions_date ON transactions (transaction_date DESC)',
@@ -1777,6 +2706,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final TransactionsDao transactionsDao = TransactionsDao(
     this as AppDatabase,
   );
+  late final FixedExpensesDao fixedExpensesDao = FixedExpensesDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1785,9 +2717,28 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     categories,
     syncBatches,
     transactions,
+    fixedExpenses,
+    fixedExpenseEntries,
     idxTransactionsDate,
     idxTransactionsYmType,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'fixed_expenses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('fixed_expense_entries', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('fixed_expense_entries', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
@@ -1828,6 +2779,24 @@ final class $$CategoriesTableReferences
     ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_transactionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$FixedExpensesTable, List<FixedExpenseRow>>
+  _fixedExpensesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.fixedExpenses,
+    aliasName: 'categories__id__fixed_expenses__category_id',
+  );
+
+  $$FixedExpensesTableProcessedTableManager get fixedExpensesRefs {
+    final manager = $$FixedExpensesTableTableManager(
+      $_db,
+      $_db.fixedExpenses,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_fixedExpensesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1900,6 +2869,31 @@ class $$CategoriesTableFilterComposer
           }) => $$TransactionsTableFilterComposer(
             $db: $db,
             $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> fixedExpensesRefs(
+    Expression<bool> Function($$FixedExpensesTableFilterComposer f) f,
+  ) {
+    final $$FixedExpensesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fixedExpenses,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FixedExpensesTableFilterComposer(
+            $db: $db,
+            $table: $db.fixedExpenses,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2019,6 +3013,31 @@ class $$CategoriesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> fixedExpensesRefs<T extends Object>(
+    Expression<T> Function($$FixedExpensesTableAnnotationComposer a) f,
+  ) {
+    final $$FixedExpensesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fixedExpenses,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FixedExpensesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fixedExpenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CategoriesTableTableManager
@@ -2034,7 +3053,10 @@ class $$CategoriesTableTableManager
           $$CategoriesTableUpdateCompanionBuilder,
           (CategoryRow, $$CategoriesTableReferences),
           CategoryRow,
-          PrefetchHooks Function({bool transactionsRefs})
+          PrefetchHooks Function({
+            bool transactionsRefs,
+            bool fixedExpensesRefs,
+          })
         > {
   $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
     : super(
@@ -2095,37 +3117,61 @@ class $$CategoriesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({transactionsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (transactionsRefs) db.transactions],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (transactionsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      CategoryRow,
-                      $CategoriesTable,
-                      TransactionRow,
-                      $TransactionsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$CategoriesTableReferences
-                          ._transactionsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CategoriesTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).transactionsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'category_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({transactionsRefs = false, fixedExpensesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (transactionsRefs) db.transactions,
+                    if (fixedExpensesRefs) db.fixedExpenses,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (transactionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CategoryRow,
+                          $CategoriesTable,
+                          TransactionRow,
+                          $TransactionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CategoriesTableReferences
+                              ._transactionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CategoriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).transactionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'category_id',
+                          typedResults: items,
+                        ),
+                      if (fixedExpensesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CategoryRow,
+                          $CategoriesTable,
+                          FixedExpenseRow,
+                          $FixedExpensesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CategoriesTableReferences
+                              ._fixedExpensesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CategoriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).fixedExpensesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'category_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2142,7 +3188,7 @@ typedef $$CategoriesTableProcessedTableManager =
       $$CategoriesTableUpdateCompanionBuilder,
       (CategoryRow, $$CategoriesTableReferences),
       CategoryRow,
-      PrefetchHooks Function({bool transactionsRefs})
+      PrefetchHooks Function({bool transactionsRefs, bool fixedExpensesRefs})
     >;
 typedef $$SyncBatchesTableCreateCompanionBuilder =
     SyncBatchesCompanion Function({
@@ -2534,6 +3580,30 @@ final class $$TransactionsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<
+    $FixedExpenseEntriesTable,
+    List<FixedExpenseEntryRow>
+  >
+  _fixedExpenseEntriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.fixedExpenseEntries,
+        aliasName: 'transactions__id__fixed_expense_entries__transaction_id',
+      );
+
+  $$FixedExpenseEntriesTableProcessedTableManager get fixedExpenseEntriesRefs {
+    final manager = $$FixedExpenseEntriesTableTableManager(
+      $_db,
+      $_db.fixedExpenseEntries,
+    ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _fixedExpenseEntriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$TransactionsTableFilterComposer
@@ -2651,6 +3721,31 @@ class $$TransactionsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> fixedExpenseEntriesRefs(
+    Expression<bool> Function($$FixedExpenseEntriesTableFilterComposer f) f,
+  ) {
+    final $$FixedExpenseEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fixedExpenseEntries,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FixedExpenseEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.fixedExpenseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -2868,6 +3963,32 @@ class $$TransactionsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> fixedExpenseEntriesRefs<T extends Object>(
+    Expression<T> Function($$FixedExpenseEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$FixedExpenseEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.fixedExpenseEntries,
+          getReferencedColumn: (t) => t.transactionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FixedExpenseEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.fixedExpenseEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -2883,7 +4004,11 @@ class $$TransactionsTableTableManager
           $$TransactionsTableUpdateCompanionBuilder,
           (TransactionRow, $$TransactionsTableReferences),
           TransactionRow,
-          PrefetchHooks Function({bool categoryId, bool syncBatchId})
+          PrefetchHooks Function({
+            bool categoryId,
+            bool syncBatchId,
+            bool fixedExpenseEntriesRefs,
+          })
         > {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
     : super(
@@ -2968,56 +4093,84 @@ class $$TransactionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({categoryId = false, syncBatchId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (categoryId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.categoryId,
-                        referencedTable: $$TransactionsTableReferences
-                            ._categoryIdTable(db),
-                        referencedColumn: $$TransactionsTableReferences
-                            ._categoryIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (syncBatchId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.syncBatchId,
-                        referencedTable: $$TransactionsTableReferences
-                            ._syncBatchIdTable(db),
-                        referencedColumn: $$TransactionsTableReferences
-                            ._syncBatchIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                categoryId = false,
+                syncBatchId = false,
+                fixedExpenseEntriesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (fixedExpenseEntriesRefs) db.fixedExpenseEntries,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (categoryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.categoryId,
+                            referencedTable: $$TransactionsTableReferences
+                                ._categoryIdTable(db),
+                            referencedColumn: $$TransactionsTableReferences
+                                ._categoryIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (syncBatchId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.syncBatchId,
+                            referencedTable: $$TransactionsTableReferences
+                                ._syncBatchIdTable(db),
+                            referencedColumn: $$TransactionsTableReferences
+                                ._syncBatchIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (fixedExpenseEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          TransactionRow,
+                          $TransactionsTable,
+                          FixedExpenseEntryRow,
+                          $FixedExpenseEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TransactionsTableReferences
+                              ._fixedExpenseEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TransactionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).fixedExpenseEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'transaction_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -3034,7 +4187,912 @@ typedef $$TransactionsTableProcessedTableManager =
       $$TransactionsTableUpdateCompanionBuilder,
       (TransactionRow, $$TransactionsTableReferences),
       TransactionRow,
-      PrefetchHooks Function({bool categoryId, bool syncBatchId})
+      PrefetchHooks Function({
+        bool categoryId,
+        bool syncBatchId,
+        bool fixedExpenseEntriesRefs,
+      })
+    >;
+typedef $$FixedExpensesTableCreateCompanionBuilder =
+    FixedExpensesCompanion Function({
+      Value<int> id,
+      required String name,
+      required int categoryId,
+      required int amount,
+      required String startYearMonth,
+      Value<String?> endYearMonth,
+      Value<DateTime> createdAt,
+    });
+typedef $$FixedExpensesTableUpdateCompanionBuilder =
+    FixedExpensesCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<int> categoryId,
+      Value<int> amount,
+      Value<String> startYearMonth,
+      Value<String?> endYearMonth,
+      Value<DateTime> createdAt,
+    });
+
+final class $$FixedExpensesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $FixedExpensesTable, FixedExpenseRow> {
+  $$FixedExpensesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CategoriesTable _categoryIdTable(_$AppDatabase db) =>
+      db.categories.createAlias('fixed_expenses__category_id__categories__id');
+
+  $$CategoriesTableProcessedTableManager get categoryId {
+    final $_column = $_itemColumn<int>('category_id')!;
+
+    final manager = $$CategoriesTableTableManager(
+      $_db,
+      $_db.categories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $FixedExpenseEntriesTable,
+    List<FixedExpenseEntryRow>
+  >
+  _fixedExpenseEntriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.fixedExpenseEntries,
+        aliasName:
+            'fixed_expenses__id__fixed_expense_entries__fixed_expense_id',
+      );
+
+  $$FixedExpenseEntriesTableProcessedTableManager get fixedExpenseEntriesRefs {
+    final manager = $$FixedExpenseEntriesTableTableManager(
+      $_db,
+      $_db.fixedExpenseEntries,
+    ).filter((f) => f.fixedExpenseId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _fixedExpenseEntriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FixedExpensesTableFilterComposer
+    extends Composer<_$AppDatabase, $FixedExpensesTable> {
+  $$FixedExpensesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startYearMonth => $composableBuilder(
+    column: $table.startYearMonth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endYearMonth => $composableBuilder(
+    column: $table.endYearMonth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CategoriesTableFilterComposer get categoryId {
+    final $$CategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> fixedExpenseEntriesRefs(
+    Expression<bool> Function($$FixedExpenseEntriesTableFilterComposer f) f,
+  ) {
+    final $$FixedExpenseEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fixedExpenseEntries,
+      getReferencedColumn: (t) => t.fixedExpenseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FixedExpenseEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.fixedExpenseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FixedExpensesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FixedExpensesTable> {
+  $$FixedExpensesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startYearMonth => $composableBuilder(
+    column: $table.startYearMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endYearMonth => $composableBuilder(
+    column: $table.endYearMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CategoriesTableOrderingComposer get categoryId {
+    final $$CategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FixedExpensesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FixedExpensesTable> {
+  $$FixedExpensesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get startYearMonth => $composableBuilder(
+    column: $table.startYearMonth,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get endYearMonth => $composableBuilder(
+    column: $table.endYearMonth,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CategoriesTableAnnotationComposer get categoryId {
+    final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> fixedExpenseEntriesRefs<T extends Object>(
+    Expression<T> Function($$FixedExpenseEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$FixedExpenseEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.fixedExpenseEntries,
+          getReferencedColumn: (t) => t.fixedExpenseId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FixedExpenseEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.fixedExpenseEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FixedExpensesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FixedExpensesTable,
+          FixedExpenseRow,
+          $$FixedExpensesTableFilterComposer,
+          $$FixedExpensesTableOrderingComposer,
+          $$FixedExpensesTableAnnotationComposer,
+          $$FixedExpensesTableCreateCompanionBuilder,
+          $$FixedExpensesTableUpdateCompanionBuilder,
+          (FixedExpenseRow, $$FixedExpensesTableReferences),
+          FixedExpenseRow,
+          PrefetchHooks Function({
+            bool categoryId,
+            bool fixedExpenseEntriesRefs,
+          })
+        > {
+  $$FixedExpensesTableTableManager(_$AppDatabase db, $FixedExpensesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FixedExpensesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FixedExpensesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FixedExpensesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> categoryId = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<String> startYearMonth = const Value.absent(),
+                Value<String?> endYearMonth = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => FixedExpensesCompanion(
+                id: id,
+                name: name,
+                categoryId: categoryId,
+                amount: amount,
+                startYearMonth: startYearMonth,
+                endYearMonth: endYearMonth,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required int categoryId,
+                required int amount,
+                required String startYearMonth,
+                Value<String?> endYearMonth = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => FixedExpensesCompanion.insert(
+                id: id,
+                name: name,
+                categoryId: categoryId,
+                amount: amount,
+                startYearMonth: startYearMonth,
+                endYearMonth: endYearMonth,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FixedExpensesTable, FixedExpenseRow>(table),
+                  $$FixedExpensesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({categoryId = false, fixedExpenseEntriesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (fixedExpenseEntriesRefs) db.fixedExpenseEntries,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (categoryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.categoryId,
+                            referencedTable: $$FixedExpensesTableReferences
+                                ._categoryIdTable(db),
+                            referencedColumn: $$FixedExpensesTableReferences
+                                ._categoryIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (fixedExpenseEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FixedExpenseRow,
+                          $FixedExpensesTable,
+                          FixedExpenseEntryRow,
+                          $FixedExpenseEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FixedExpensesTableReferences
+                              ._fixedExpenseEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FixedExpensesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).fixedExpenseEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'fixed_expense_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$FixedExpensesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FixedExpensesTable,
+      FixedExpenseRow,
+      $$FixedExpensesTableFilterComposer,
+      $$FixedExpensesTableOrderingComposer,
+      $$FixedExpensesTableAnnotationComposer,
+      $$FixedExpensesTableCreateCompanionBuilder,
+      $$FixedExpensesTableUpdateCompanionBuilder,
+      (FixedExpenseRow, $$FixedExpensesTableReferences),
+      FixedExpenseRow,
+      PrefetchHooks Function({bool categoryId, bool fixedExpenseEntriesRefs})
+    >;
+typedef $$FixedExpenseEntriesTableCreateCompanionBuilder =
+    FixedExpenseEntriesCompanion Function({
+      Value<int> id,
+      required int fixedExpenseId,
+      required String yearMonth,
+      required FixedEntryStatus status,
+      Value<String?> resolvedYearMonth,
+      Value<int?> transactionId,
+    });
+typedef $$FixedExpenseEntriesTableUpdateCompanionBuilder =
+    FixedExpenseEntriesCompanion Function({
+      Value<int> id,
+      Value<int> fixedExpenseId,
+      Value<String> yearMonth,
+      Value<FixedEntryStatus> status,
+      Value<String?> resolvedYearMonth,
+      Value<int?> transactionId,
+    });
+
+final class $$FixedExpenseEntriesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $FixedExpenseEntriesTable,
+          FixedExpenseEntryRow
+        > {
+  $$FixedExpenseEntriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FixedExpensesTable _fixedExpenseIdTable(_$AppDatabase db) =>
+      db.fixedExpenses.createAlias(
+        'fixed_expense_entries__fixed_expense_id__fixed_expenses__id',
+      );
+
+  $$FixedExpensesTableProcessedTableManager get fixedExpenseId {
+    final $_column = $_itemColumn<int>('fixed_expense_id')!;
+
+    final manager = $$FixedExpensesTableTableManager(
+      $_db,
+      $_db.fixedExpenses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_fixedExpenseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $TransactionsTable _transactionIdTable(_$AppDatabase db) => db
+      .transactions
+      .createAlias('fixed_expense_entries__transaction_id__transactions__id');
+
+  $$TransactionsTableProcessedTableManager? get transactionId {
+    final $_column = $_itemColumn<int>('transaction_id');
+    if ($_column == null) return null;
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_transactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FixedExpenseEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $FixedExpenseEntriesTable> {
+  $$FixedExpenseEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get yearMonth => $composableBuilder(
+    column: $table.yearMonth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<FixedEntryStatus, FixedEntryStatus, String>
+  get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get resolvedYearMonth => $composableBuilder(
+    column: $table.resolvedYearMonth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FixedExpensesTableFilterComposer get fixedExpenseId {
+    final $$FixedExpensesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.fixedExpenseId,
+      referencedTable: $db.fixedExpenses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FixedExpensesTableFilterComposer(
+            $db: $db,
+            $table: $db.fixedExpenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TransactionsTableFilterComposer get transactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FixedExpenseEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FixedExpenseEntriesTable> {
+  $$FixedExpenseEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get yearMonth => $composableBuilder(
+    column: $table.yearMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resolvedYearMonth => $composableBuilder(
+    column: $table.resolvedYearMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FixedExpensesTableOrderingComposer get fixedExpenseId {
+    final $$FixedExpensesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.fixedExpenseId,
+      referencedTable: $db.fixedExpenses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FixedExpensesTableOrderingComposer(
+            $db: $db,
+            $table: $db.fixedExpenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TransactionsTableOrderingComposer get transactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FixedExpenseEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FixedExpenseEntriesTable> {
+  $$FixedExpenseEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get yearMonth =>
+      $composableBuilder(column: $table.yearMonth, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FixedEntryStatus, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get resolvedYearMonth => $composableBuilder(
+    column: $table.resolvedYearMonth,
+    builder: (column) => column,
+  );
+
+  $$FixedExpensesTableAnnotationComposer get fixedExpenseId {
+    final $$FixedExpensesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.fixedExpenseId,
+      referencedTable: $db.fixedExpenses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FixedExpensesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fixedExpenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TransactionsTableAnnotationComposer get transactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FixedExpenseEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FixedExpenseEntriesTable,
+          FixedExpenseEntryRow,
+          $$FixedExpenseEntriesTableFilterComposer,
+          $$FixedExpenseEntriesTableOrderingComposer,
+          $$FixedExpenseEntriesTableAnnotationComposer,
+          $$FixedExpenseEntriesTableCreateCompanionBuilder,
+          $$FixedExpenseEntriesTableUpdateCompanionBuilder,
+          (FixedExpenseEntryRow, $$FixedExpenseEntriesTableReferences),
+          FixedExpenseEntryRow,
+          PrefetchHooks Function({bool fixedExpenseId, bool transactionId})
+        > {
+  $$FixedExpenseEntriesTableTableManager(
+    _$AppDatabase db,
+    $FixedExpenseEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FixedExpenseEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FixedExpenseEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$FixedExpenseEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> fixedExpenseId = const Value.absent(),
+                Value<String> yearMonth = const Value.absent(),
+                Value<FixedEntryStatus> status = const Value.absent(),
+                Value<String?> resolvedYearMonth = const Value.absent(),
+                Value<int?> transactionId = const Value.absent(),
+              }) => FixedExpenseEntriesCompanion(
+                id: id,
+                fixedExpenseId: fixedExpenseId,
+                yearMonth: yearMonth,
+                status: status,
+                resolvedYearMonth: resolvedYearMonth,
+                transactionId: transactionId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int fixedExpenseId,
+                required String yearMonth,
+                required FixedEntryStatus status,
+                Value<String?> resolvedYearMonth = const Value.absent(),
+                Value<int?> transactionId = const Value.absent(),
+              }) => FixedExpenseEntriesCompanion.insert(
+                id: id,
+                fixedExpenseId: fixedExpenseId,
+                yearMonth: yearMonth,
+                status: status,
+                resolvedYearMonth: resolvedYearMonth,
+                transactionId: transactionId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FixedExpenseEntriesTable, FixedExpenseEntryRow>(
+                    table,
+                  ),
+                  $$FixedExpenseEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({fixedExpenseId = false, transactionId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (fixedExpenseId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.fixedExpenseId,
+                            referencedTable:
+                                $$FixedExpenseEntriesTableReferences
+                                    ._fixedExpenseIdTable(db),
+                            referencedColumn:
+                                $$FixedExpenseEntriesTableReferences
+                                    ._fixedExpenseIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (transactionId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.transactionId,
+                            referencedTable:
+                                $$FixedExpenseEntriesTableReferences
+                                    ._transactionIdTable(db),
+                            referencedColumn:
+                                $$FixedExpenseEntriesTableReferences
+                                    ._transactionIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$FixedExpenseEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FixedExpenseEntriesTable,
+      FixedExpenseEntryRow,
+      $$FixedExpenseEntriesTableFilterComposer,
+      $$FixedExpenseEntriesTableOrderingComposer,
+      $$FixedExpenseEntriesTableAnnotationComposer,
+      $$FixedExpenseEntriesTableCreateCompanionBuilder,
+      $$FixedExpenseEntriesTableUpdateCompanionBuilder,
+      (FixedExpenseEntryRow, $$FixedExpenseEntriesTableReferences),
+      FixedExpenseEntryRow,
+      PrefetchHooks Function({bool fixedExpenseId, bool transactionId})
     >;
 
 class $AppDatabaseManager {
@@ -3046,4 +5104,8 @@ class $AppDatabaseManager {
       $$SyncBatchesTableTableManager(_db, _db.syncBatches);
   $$TransactionsTableTableManager get transactions =>
       $$TransactionsTableTableManager(_db, _db.transactions);
+  $$FixedExpensesTableTableManager get fixedExpenses =>
+      $$FixedExpensesTableTableManager(_db, _db.fixedExpenses);
+  $$FixedExpenseEntriesTableTableManager get fixedExpenseEntries =>
+      $$FixedExpenseEntriesTableTableManager(_db, _db.fixedExpenseEntries);
 }

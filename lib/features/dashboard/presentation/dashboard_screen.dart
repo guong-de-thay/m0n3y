@@ -3,26 +3,64 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/year_month.dart';
+import '../../fixed_expenses/presentation/fixed_expenses_tab.dart';
+import '../../fixed_expenses/presentation/widgets/fixed_expense_reminder_banner.dart';
 import '../../icloud_sync/presentation/csv_path_dialog.dart';
 import '../providers/dashboard_provider.dart';
 import 'widgets/balance_kpi_cards.dart';
 import 'widgets/cashflow_chart_card.dart';
 import 'widgets/visual_notes_board.dart';
 
-/// Màn hình Tổng quan: bộ chọn tháng, 3 thẻ KPI, biểu đồ cột Thu–Chi,
-/// PieChart cơ cấu chi và Visual Notes. Mọi số liệu đi qua Stream (I5).
+/// Màn hình Dashboard: bộ chọn tháng dùng chung và hai tab.
+/// - Tổng quan: các thẻ KPI, biểu đồ cột Thu–Chi, PieChart cơ cấu chi và
+///   Visual Notes.
+/// - Chi tiêu cố định: các khoản phải trả hàng tháng, tick đã trả.
+///
+/// Mọi số liệu đi qua Stream (I5). Biểu ngữ nhắc cuối tháng nằm trên thanh tab
+/// nên thấy được ở cả hai tab.
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return const DefaultTabController(
+      length: 2,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(24, 24, 24, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _DashboardHeader(),
+            FixedExpenseReminderBanner(),
+            SizedBox(height: 8),
+            TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              tabs: [
+                Tab(text: 'Tổng quan'),
+                Tab(text: 'Chi tiêu cố định'),
+              ],
+            ),
+            Expanded(
+              child: TabBarView(children: [_OverviewTab(), FixedExpensesTab()]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OverviewTab extends StatelessWidget {
+  const _OverviewTab();
+
+  @override
+  Widget build(BuildContext context) {
     return const SingleChildScrollView(
-      padding: EdgeInsets.all(24),
+      padding: EdgeInsets.only(top: 16, bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _DashboardHeader(),
-          SizedBox(height: 16),
           BalanceKpiCards(),
           SizedBox(height: 16),
           SizedBox(

@@ -415,5 +415,20 @@ void main() {
         expect(nov.income, greaterThan(0));
       },
     );
+
+    test(
+      'nạp 2 khoản chi cố định từ 11/2026, chưa khoản nào được tick',
+      () async {
+        await seedMockData(db);
+        await seedMockData(db);
+        final fixed = await db.fixedExpensesDao.getAll();
+        expect(fixed.map((f) => f.expense.name), ['Internet', 'Phòng gym']);
+        expect(
+          fixed.every((f) => f.expense.startYearMonth == '2026-11'),
+          isTrue,
+        );
+        expect(await db.fixedExpensesDao.getEntries(), isEmpty);
+      },
+    );
   });
 }

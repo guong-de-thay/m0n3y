@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/app_database.dart';
+import '../repositories/fixed_expense_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/transaction_repository.dart';
 
@@ -18,6 +19,10 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 
 final transactionRepositoryProvider = Provider<TransactionRepository>(
   (ref) => TransactionRepository(ref.watch(appDatabaseProvider)),
+);
+
+final fixedExpenseRepositoryProvider = Provider<FixedExpenseRepository>(
+  (ref) => FixedExpenseRepository(ref.watch(appDatabaseProvider)),
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(

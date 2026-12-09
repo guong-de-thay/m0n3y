@@ -80,17 +80,74 @@ void main() {
     },
   );
 
-  test('dòng tóm tắt đúng Thu - Chi - Dư', () async {
+  CellValue? valueAt(Sheet s, int col, int row) =>
+      s.cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: row)).value;
+
+  CellStyle? styleAt(Sheet s, int col, int row) => s
+      .cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: row))
+      .cellStyle;
+
+  test('dòng tổng kết tách nhãn và số, số là số nguyên thật', () async {
     await add(DateTime(2026, 10, 1), TxType.income, 'Lương', 10000000);
     await add(DateTime(2026, 10, 2), TxType.expense, 'Ăn uống', 2500000);
 
     final sheet = decode(
       service.build(await db.transactionsDao.getAllForExport()),
     ).tables['10-2026']!;
-    final summary = text(sheet, 0, 1);
-    expect(summary, contains('10.000.000'));
-    expect(summary, contains('2.500.000'));
-    expect(summary, contains('7.500.000'));
+
+    expect(text(sheet, 1, 1), 'Tổng Thu');
+    expect(text(sheet, 3, 1), 'Tổng Chi');
+    expect(text(sheet, 5, 1), 'Chênh lệch (Dư)');
+
+    final values = [2, 4, 6].map((c) => valueAt(sheet, c, 1)).toList();
+    expect(values, everyElement(isA<IntCellValue>()));
+    expect(values.map((v) => (v as IntCellValue).value).toList(), [
+      10000000,
+      2500000,
+      7500000,
+    ]);
+    // Không còn chuỗi tổng kết dồn trong một ô.
+    expect(valueAt(sheet, 0, 1), isNull);
+  });
+
+  test('chênh lệch âm vẫn là số nguyên âm', () async {
+    await add(DateTime(2026, 10, 1), TxType.income, 'Lương', 1000000);
+    await add(DateTime(2026, 10, 2), TxType.expense, 'Mua sắm', 3500000);
+
+    final sheet = decode(
+      service.build(await db.transactionsDao.getAllForExport()),
+    ).tables['10-2026']!;
+    expect((valueAt(sheet, 6, 1) as IntCellValue).value, -2500000);
+  });
+
+  test('dòng 4 là tiêu đề bảng in đậm, từng tiêu đề một ô', () async {
+    await add(DateTime(2026, 10, 1), TxType.expense, 'Ăn uống', 40000);
+    final sheet = decode(
+      service.build(await db.transactionsDao.getAllForExport()),
+    ).tables['10-2026']!;
+
+    for (var c = 0; c < ExcelExportService.headers.length; c++) {
+      expect(text(sheet, c, 3), ExcelExportService.headers[c]);
+      expect(styleAt(sheet, c, 3)?.isBold, isTrue, reason: 'cột $c');
+    }
+    expect(text(sheet, 0, 4), '1'); // dữ liệu bắt đầu ở dòng 5
+  });
+
+  test('cột có độ rộng và số tiền có định dạng #,##0', () async {
+    await add(DateTime(2026, 10, 1), TxType.income, 'Lương', 10000000);
+    final sheet = decode(
+      service.build(await db.transactionsDao.getAllForExport()),
+    ).tables['10-2026']!;
+
+    for (var c = 0; c < ExcelExportService.headers.length; c++) {
+      expect(sheet.getColumnWidth(c), greaterThan(6), reason: 'cột $c');
+    }
+    // Cột Ghi chú rộng nhất, cột STT hẹp nhất.
+    expect(sheet.getColumnWidth(5), greaterThan(sheet.getColumnWidth(0)));
+
+    expect(styleAt(sheet, 4, 4)?.numberFormat, NumFormat.standard_3);
+    expect(styleAt(sheet, 2, 1)?.numberFormat, NumFormat.standard_3);
+    expect(valueAt(sheet, 4, 4), isA<IntCellValue>());
   });
 
   test('chống Formula Injection cho Ghi chú và Danh mục', () async {

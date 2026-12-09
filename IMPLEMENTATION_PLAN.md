@@ -273,9 +273,9 @@ lib/
 2. Gom nhóm (`groupBy`) danh sách giao dịch theo tháng-năm định dạng **`MM-YYYY`** dựa trên `transaction_date` (ví dụ: `"10-2026"`, `"11-2026"`).
 3. Khởi tạo đối tượng `Excel.createExcel()`. Với mỗi nhóm `MM-YYYY`, tạo một Sheet mang tên `MM-YYYY`:
    - **Dòng 1**: Tiêu đề `BÁO CÁO THU CHI THÁNG MM/YYYY` (In đậm).
-   - **Dòng 2**: Tóm tắt: `Tổng Thu: [X] VNĐ | Tổng Chi: [Y] VNĐ | Chênh lệch (Dư): [X - Y] VNĐ`.
-   - **Dòng 4 (Header bảng)**: `STT | Ngày (dd/MM/yyyy) | Loại | Danh mục | Số tiền (VNĐ) | Ghi chú | Đáng chú ý`.
-   - **Dòng 5 trở đi**: Đổ dữ liệu từng giao dịch trong tháng đó. Cột Số tiền phải ghi dưới dạng `IntCellValue(tx.amount)` để Excel hiểu là kiểu Số (có thể dùng hàm `SUM` trong Excel ngay lập tức).
+   - **Dòng 2**: Tóm tắt, mỗi nhãn và mỗi số một ô riêng: `B2` "Tổng Thu" + `C2` số, `D2` "Tổng Chi" + `E2` số, `F2` "Chênh lệch (Dư)" + `G2` số (`IntCellValue`, định dạng `#,##0`).
+   - **Dòng 4 (Header bảng)**: `STT | Ngày (dd/MM/yyyy) | Loại | Danh mục | Số tiền (VNĐ) | Ghi chú | Đáng chú ý`, in đậm, nền xanh nhạt, căn giữa. Mỗi cột có độ rộng riêng để không bị cắt chữ.
+   - **Dòng 5 trở đi**: Đổ dữ liệu từng giao dịch trong tháng đó. Cột Số tiền phải ghi dưới dạng `IntCellValue(tx.amount)` để Excel hiểu là kiểu Số (có thể dùng hàm `SUM` trong Excel ngay lập tức). Ô tiền có định dạng `#,##0` nên hiện dấu phân cách hàng nghìn theo vùng của máy.
 4. Xóa Sheet mặc định (`Sheet1`) nếu thừa, mở hộp thoại chọn nơi lưu file và ghi ra đĩa.
 
 ---

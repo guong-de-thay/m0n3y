@@ -1,23 +1,22 @@
-# Đề Bài, Quy Chế Kỹ Thuật & Hướng Dẫn Thực Chiến: Dự Án `m0n3y`
+# Đề bài và quy chế làm việc: Dự án `m0n3y`
 
-Chào mừng 3 bạn đến với đợt huấn luyện thực chiến phát triển sản phẩm cùng khách hàng.
-Repository này do **Hà Tiến Triệu ([@trieuwu](https://github.com/trieuwu))** thiết lập. Các bạn sẽ **làm việc trực tiếp trên repository gốc này** trong vòng **2 ngày (48 giờ)** để biến bản đặc tả kỹ thuật tại [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) thành một ứng dụng Windows Desktop hoàn chỉnh, đồng thời hoàn thiện bộ tài liệu kiến trúc chuẩn chỉnh để bàn giao cho khách hàng.
+Repository này do **Hà Tiến Triệu ([@trieuwu](https://github.com/trieuwu))** thiết lập. Nhóm 3 bạn làm việc trực tiếp trên repo gốc này trong **2 ngày (48 giờ)** để hiện thực đặc tả tại [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) thành ứng dụng Windows Desktop hoàn chỉnh, kèm tài liệu kiến trúc rõ ràng để bàn giao.
 
-Tài liệu này quy định chi tiết **cách tổ chức đội ngũ, kỷ luật dùng Git, phương pháp điều phối AI Agents, yêu cầu tự định hướng MVP, vẽ luồng hệ thống và tiêu chuẩn bảo mật**. Hãy đọc kỹ toàn bộ trước khi viết dòng code đầu tiên.
+Tài liệu này quy định cách chia vai, kỷ luật Git, cách dùng AI có kiểm soát, yêu cầu sơ đồ hệ thống và tiêu chuẩn bảo mật. Đọc kỹ trước khi bắt đầu code.
 
 ---
 
-## 1. Tổ chức Đội ngũ & Mô hình 3 Vai trò (`PO` – `Dev` – `Tester` kiêm 100% Full-speed Coding)
+## 1. Tổ chức nhóm và 3 vai trò (`PO` – `Dev` – `Tester`)
 
-Trong một dự án thực tế quy mô nhỏ (Small Agile Squad), không có chỗ cho người "chỉ ngồi chỉ tay năm ngón" hay "ngồi không chờ người khác code xong mới test".
+Nhóm nhỏ 3 người nên không tách riêng người chỉ quản lý hay chỉ chờ test:
 
 > [!IMPORTANT]
-> **Nguyên tắc "3 Mũi Nhọn Cùng Code — Tối Đa Tốc Độ"**:
-> - **Mỗi thành viên đều gánh 2 chiếc mũ**: **(1) Một vai trò điều phối chéo (`PO` / `Dev` / `Tester`)** + **(2) Trực tiếp lập trình trọn vẹn 1/3 khối lượng code của sản phẩm**.
-> - Với sự hỗ trợ của AI Agents, cả 3 người phải chạy song song ở tốc độ cao nhất ngay từ giờ đầu tiên. Ai làm xong phân hệ code của mình sớm phải lập tức nhảy sang hỗ trợ viết Unit/Widget Tests, tối ưu UI hoặc gỡ bug cùng đồng đội.
-> - **Kiểm tra đóng góp công bằng**: Khi nghiệm thu, Khách hàng sẽ kiểm tra trực tiếp lịch sử `git log` trên các nhánh code (`lib/`, `test/`). Cả 3 thành viên đều phải có lượng commit code tính năng (`feat`, `fix`, `test`) thực chất; không chấp nhận bất kỳ ai chỉ có commit sửa file `.md`.
+> **Nguyên tắc phân việc**:
+> - Mỗi người đảm nhận đồng thời: **(1) một vai trò điều phối (`PO` / `Dev` / `Tester`)** và **(2) trực tiếp code khoảng 1/3 khối lượng sản phẩm**.
+> - Ai xong phần của mình sớm thì hỗ trợ viết test, rà UI hoặc xử lý lỗi cùng hai bạn còn lại.
+> - Khi nghiệm thu sẽ kiểm tra lịch sử `git log` trên `lib/` và `test/`. Cả 3 thành viên cần có đóng góp code tính năng/sửa lỗi/test thực chất, không chỉ sửa file `.md`.
 
-Trước khi bắt đầu, 3 bạn tự họp nhanh (15 phút) để nhận **3 vai trò điều phối + 3 phân hệ code** dưới đây và điền tên vào bảng trong [`README.md`](README.md):
+Trước khi bắt đầu, 3 bạn trao đổi nhanh (khoảng 15 phút) để nhận vai trò và phân hệ dưới đây rồi điền tên vào [`README.md`](README.md):
 
 | Vai trò & Phân hệ | Trách nhiệm Điều phối Chéo (20% thời gian) | Trách nhiệm Trực tiếp Lập trình — Hands-on Coding (80% thời gian) |
 | :--- | :--- | :--- |
@@ -86,15 +85,15 @@ Mỗi commit chỉ chứa **một thay đổi có ý nghĩa logic rõ ràng** (k
   - `fix(db): đổi kiểu lưu số tiền sang integer để tránh sai số làm tròn`
   - `docs(readme): bổ sung sơ đồ luồng xử lý chống mất dữ liệu khi sync`
 
-### 2.3. Quy tắc BẤT DI BẤT DỊCH về Dấu vết Công cụ AI & File Rác
+### 2.3. Quy tắc về dấu vết công cụ AI và file rác
 
 > [!CAUTION]
-> **Vi phạm một trong các điều dưới đây sẽ bị yêu cầu làm lại lịch sử Git ngay lập tức**:
-> 1. **TUYỆT ĐỐI KHÔNG để lại dòng ghi nhận tác giả của AI (AI Attribution)** ở bất kỳ đâu: Không được có `Co-Authored-By: Claude...`, `Co-Authored-By: Cursor...`, `Generated with Claude Code`, `@claude`, `@antigravity`, hay biểu tượng 🤖 trong commit message, tiêu đề PR, mô tả PR hoặc comment trong code. Các bạn là người chịu trách nhiệm 100% trước khách hàng về từng dòng code mình commit.
->    - *Mẹo kiểm tra trước khi push*: Chạy lệnh `git log --format=%B -n 5` để chắc chắn không có dòng `Co-Authored-By` nào do AI tự chèn vào.
-> 2. **KHÔNG BAO GIỜ commit các file/thư mục tạm hoặc cấu hình cá nhân**:
->    - Không commit thư mục `build/`, `.dart_tool/`, file `.env`, file database `.sqlite` / `.db` sinh ra lúc chạy thử trên máy cá nhân.
->    - Không dùng `git push --force` lên nhánh `main` hoặc `develop`.
+> **Vi phạm các điều dưới đây sẽ phải dọn lại lịch sử Git**:
+> 1. **Không để lại dòng ghi nhận tác giả của AI** ở bất kỳ đâu: không `Co-Authored-By: Claude...`, `Co-Authored-By: Cursor...`, `Generated with Claude Code`, `@claude`, `@antigravity`, hay các biểu tượng robot trong commit message, tiêu đề PR, mô tả PR hoặc comment code. Người commit chịu trách nhiệm về từng dòng code đẩy lên.
+>    - *Kiểm tra trước khi push*: chạy `git log --format=%B -n 5` để chắc chắn không có dòng `Co-Authored-By` nào bị chèn vào.
+> 2. **Không commit file tạm hoặc cấu hình cá nhân**:
+>    - Không commit `build/`, `.dart_tool/`, `.env`, hoặc file database `.sqlite` / `.db` sinh ra lúc chạy thử.
+>    - Không `git push --force` lên `main` hoặc `develop`.
 
 ### 2.4. Quy trình Pull Request (PR) & Review Chéo
 1. Trước khi mở PR, lập trình viên bắt buộc phải tự chạy:
@@ -108,47 +107,47 @@ Mỗi commit chỉ chứa **một thay đổi có ý nghĩa logic rõ ràng** (k
 
 ---
 
-## 3. Hướng dẫn Sử dụng AI Agents Có Kỷ Luật (Agentic Engineering)
+## 3. Cách dùng AI Agents có kiểm soát
 
-Mục tiêu của bài tập này là giúp các bạn biết dùng AI Agents (như Claude Code, Antigravity, Cursor, GitHub Copilot...) như một **Kỹ sư trưởng điều phối trợ lý**, chứ không phải "nhắm mắt bấm Accept All".
+Mục tiêu của bài tập là dùng các công cụ AI (Claude Code, Antigravity, Cursor, GitHub Copilot...) có kỷ luật và tự kiểm soát được code sinh ra, tránh bấm nhận toàn bộ mà không đọc lại.
 
-### 3.1. Thiết lập "Bộ não" cho AI Agent trước khi code
-- Ngay ở đầu dự án, nhóm phải tạo một file quy tắc điều phối Agent (ví dụ: `CLAUDE.md` hoặc `AGENTS.md` ở thư mục gốc) tóm tắt ngắn gọn:
-  1. Kiến trúc thư mục và quy tắc phân tầng (`presentation` chỉ gọi `providers`, `providers` gọi `repositories/services`, tuyệt đối không viết câu lệnh SQL trực tiếp trong Widget UI).
+### 3.1. File quy tắc cho AI Agent
+- Ở đầu dự án, nhóm tạo file quy tắc dùng chung (`CLAUDE.md` hoặc `AGENTS.md` ở thư mục gốc) tóm tắt ngắn gọn:
+  1. Kiến trúc thư mục và quy tắc phân tầng (`presentation` chỉ gọi `providers`, `providers` gọi `repositories/services`, không viết SQL trực tiếp trong Widget).
   2. Các bất biến dữ liệu (tiền tệ là `int`, ngày hiển thị là `dd/MM/yyyy`, mọi báo cáo tính theo `transaction_date`).
   3. Các lệnh kiểm tra (`flutter analyze`, `flutter test`) và quy tắc commit không gắn `Co-Authored-By`.
-- Khi có file này, mỗi lần bạn mở phiên làm việc mới, AI Agent sẽ tự động tuân thủ đúng chuẩn của nhóm mà không sinh code lệch kiến trúc.
+- Nhờ có file này, mỗi phiên làm việc mới công cụ AI sẽ bám theo đúng chuẩn của nhóm.
 
-### 3.2. Quy trình 4 Bước Điều phối AI Agent
-1. **Bước 1 — Giao việc có biên giới rõ ràng (Scoped Prompting)**:
-   - *Không nên*: `"Hãy code cho tôi cả cái app quản lý chi tiêu theo file IMPLEMENTATION_PLAN.md"`. (AI sẽ sinh ra hàng nghìn dòng code lỗi chồng chéo không thể debug).
-   - *Nên làm*: Chia nhỏ theo đúng từng tầng. Ví dụ: `"Dựa vào Mục 4 của IMPLEMENTATION_PLAN.md, hãy viết file lib/data/database/app_database.dart và daos/categories_dao.dart bằng Drift, sau đó viết 1 file unit test trong test/database_test.dart để kiểm tra hàm getOrCreateByName()"`.
-2. **Bước 2 — Tự đọc hiểu & Kiểm chứng (Verification)**:
-   - Sau khi AI viết xong một module, bắt buộc chạy `flutter analyze` và `flutter test`.
-   - Khi gặp lỗi (bug): **Hãy tự đọc Traceback/Log lỗi và ghi ra phán đoán nguyên nhân trước**, sau đó mới đưa log cùng phán đoán đó cho AI sửa. Tuyệt đối không copy-paste lỗi một cách vô thức.
-3. **Bước 3 — Kiểm tra Ranh giới Nghiệp vụ**:
-   - AI rất hay quên các chi tiết nghiệp vụ đặc thù (ví dụ: dùng `DateTime.now()` thay vì `transaction_date` khi gom nhóm xuất Excel, hoặc xóa file CSV trước khi Database commit xong). Các bạn phải tự đọc lại các hàm core này bằng mắt.
-4. **Bước 4 — Commit nhỏ ngay khi Xanh (Green State)**:
-   - Cứ mỗi tính năng nhỏ chạy đúng và qua test $\rightarrow$ Commit ngay lập tức. Nếu bước tiếp theo AI làm hỏng code, bạn có thể `git checkout` / `git restore` về trạng thái xanh trước đó chỉ trong 1 giây.
+### 3.2. Quy trình 4 bước khi làm việc với AI
+1. **Chia nhỏ phạm vi giao việc**:
+   - *Tránh*: yêu cầu code cả ứng dụng một lượt theo `IMPLEMENTATION_PLAN.md` (dễ sinh code chồng chéo, khó gỡ lỗi).
+   - *Nên*: giao gọn theo từng tầng/module, ví dụ viết `app_database.dart`, `categories_dao.dart` kèm unit test cho `getOrCreateByName()`.
+2. **Đọc hiểu và chạy kiểm tra lại**:
+   - Sau mỗi module, chạy `flutter analyze` và `flutter test`.
+   - Khi gặp lỗi: tự đọc log lỗi và ghi nhận phán đoán nguyên nhân trước, rồi mới đưa log cho AI sửa.
+3. **Kiểm tra kỹ ranh giới nghiệp vụ**:
+   - AI hay nhầm các chi tiết đặc thù (như dùng `DateTime.now()` thay vì `transaction_date` khi xuất Excel, hoặc xóa CSV trước khi DB commit xong). Cần tự đọc lại các hàm lõi này bằng mắt.
+4. **Commit nhỏ ngay khi test xanh**:
+   - Xong mỗi phần nhỏ và test pass → commit ngay để dễ quay lại nếu bước sau phát sinh lỗi.
 
 ---
 
-## 4. Yêu cầu Tự Định hướng MVP & Thiết kế Luồng Hệ thống
+## 4. Tự chốt phạm vi MVP và vẽ luồng hệ thống
 
-Một đội phát triển giỏi không chỉ biết code theo từng dòng có sẵn mà phải biết **tư duy hệ thống** và **trình bày giải pháp cho khách hàng**. Nhóm các bạn cần hoàn thiện và trình bày trực tiếp vào file [`README.md`](README.md) (hoặc tách thêm file trong thư mục `docs/` và dẫn link từ `README.md`) các nội dung sau:
+Nhóm trình bày trực tiếp vào [`README.md`](README.md) (hoặc tách file trong `docs/` và dẫn link từ `README.md`) hai phần sau:
 
-### 4.1. Tự Định hướng & Chốt Phạm vi MVP (MVP Scoping)
-- Xác định rõ **"Con đường vàng" (Golden Path)** của sản phẩm trong 48h: Luồng cốt lõi nào phải chạy mượt mà 100% không được phép lỗi khi Demo trước khách hàng?
-- Phân định rõ những tính năng nào thuộc nhóm **Cam kết hoàn thành (`ĐÃ CÓ` / `SẼ LÀM`)** và những tính năng nào thuộc nhóm **Định hướng mở rộng (`HƯỚNG`)** (bao gồm tính năng *Bóc tách ảnh hóa đơn từ điện thoại* ở Mục 8 của [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md)).
+### 4.1. Phạm vi MVP
+- Xác định rõ luồng chính cần chạy ổn định hoàn toàn khi demo.
+- Phân rõ tính năng thuộc nhóm đã làm / đang làm (`ĐÃ CÓ`, `SẼ LÀM`) và nhóm mở rộng về sau (`HƯỚNG`, như bóc tách ảnh hóa đơn ở Mục 8 của [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md)).
 
-### 4.2. Hệ thống Sơ đồ Kỹ thuật Bắt buộc (Dùng `mermaid`)
-Trong tài liệu của nhóm phải có tối thiểu **3 sơ đồ Mermaid** do nhóm tự vẽ và giải thích:
-1. **Sơ đồ Kiến trúc Phân tầng (Layered Architecture Flowchart)**:
-   - Thể hiện rõ luồng dữ liệu một chiều (Unidirectional Data Flow) từ `SQLite (Drift)` $\rightarrow$ `DAOs / Repositories` $\rightarrow$ `Riverpod StreamProviders / AsyncNotifiers` $\rightarrow$ `Desktop UI Widgets`, cùng vị trí của `CsvSyncService` và `ExcelExportService`.
-2. **Sơ đồ Luồng Hoạt động Người dùng (End-to-End User Flow)**:
-   - Mô tả hành trình người dùng từ lúc phát sinh chi tiêu trên iPhone $\rightarrow$ Đồng bộ trên PC $\rightarrow$ Kiểm tra trực quan trên Dashboard / Calendar $\rightarrow$ Tra cứu & Chỉnh sửa trên bảng Transactions $\rightarrow$ Xuất báo cáo Excel cuối tháng.
-3. **Sơ đồ Tuần tự Luồng Xử lý Đồng bộ CSV & Xử lý Lỗi (`sequenceDiagram` hoặc `flowchart TD`)**:
-   - Thể hiện rõ từng bước khi bấm nút `"Sync iCloud CSV"`: Mở file $\rightarrow$ Kiểm tra định dạng $\rightarrow$ Rẽ nhánh khi gặp dòng hợp lệ vs dòng lỗi định dạng $\rightarrow$ Mở Database Transaction $\rightarrow$ Đối chiếu/Tạo mới Category $\rightarrow$ Insert Giao dịch $\rightarrow$ Commit thành công mới xóa trắng (hoặc giữ lại dòng lỗi) trong file CSV.
+### 4.2. Sơ đồ kỹ thuật (Mermaid)
+Tài liệu cần có tối thiểu **3 sơ đồ Mermaid** kèm giải thích ngắn:
+1. **Sơ đồ kiến trúc phân tầng**:
+   - Thể hiện luồng dữ liệu một chiều từ `SQLite (Drift)` → `DAOs / Repositories` → `Riverpod StreamProviders / AsyncNotifiers` → `Desktop UI Widgets`, cùng vị trí của `CsvSyncService` và `ExcelExportService`.
+2. **Sơ đồ luồng người dùng**:
+   - Mô tả từ lúc phát sinh chi tiêu trên iPhone → đồng bộ trên PC → xem trên Dashboard / Calendar → tra cứu & chỉnh sửa trên Transactions → xuất Excel cuối tháng.
+3. **Sơ đồ tuần tự luồng Sync CSV và xử lý lỗi (`sequenceDiagram` hoặc `flowchart TD`)**:
+   - Thể hiện các bước khi bấm `"Sync iCloud CSV"`: mở file → kiểm tra định dạng → tách dòng hợp lệ và dòng lỗi → mở DB Transaction → tìm/tạo Category → insert giao dịch → chỉ dọn file CSV sau khi commit thành công (giữ lại dòng lỗi).
 
 ---
 
@@ -171,7 +170,7 @@ Nhóm phải cài đặt và giải thích trong tài liệu cách phòng chốn
    - **Cách xử lý bắt buộc**: Khi ghi chuỗi văn bản (`Note`, `Category`) ra ô Excel (hoặc khi sanitize chuỗi ghi chú), nếu chuỗi bắt đầu bằng `=`, `+`, `-`, `@`, `\t`, `\r`, phải thêm ký tự nháy đơn `'` ở đầu hoặc làm sạch theo chuẩn an toàn.
 2. **Bảo vệ Ứng dụng trước File Đầu vào Độc hại hoặc Hỏng (Input Validation & Resilience)**:
    - Kiểm tra kích thước file CSV trước khi đọc (ví dụ cảnh báo hoặc chặn nếu người dùng chọn nhầm một file nặng hàng trăm MB không phải file giao dịch, tránh làm tràn RAM / treo cứng ứng dụng).
-   - Bắt lỗi (`try/catch`) an toàn khi file CSV đang bị khóa bởi tiến trình khác (ví dụ người dùng đang mở file CSV đó trên Excel lúc bấm nút Sync trên App) hoặc file không phải bảng mã UTF-8 $\rightarrow$ Hiển thị thông báo tiếng Việt thân thiện trên UI thay vì làm văng (crash) ứng dụng.
+   - Bắt lỗi (`try/catch`) an toàn khi file CSV đang bị khóa bởi tiến trình khác (ví dụ đang mở file trên Excel lúc bấm Sync) hoặc file sai bảng mã UTF-8 → hiển thị thông báo tiếng Việt rõ ràng thay vì crash ứng dụng.
 3. **An toàn Truy vấn SQL & Quyền Riêng tư Cục bộ**:
    - Mọi truy vấn SQL phải đi qua cơ chế Parameterized Queries / Type-safe API của **Drift ORM** (tuyệt đối không nối chuỗi SQL kiểu `"SELECT * FROM transactions WHERE note LIKE '%$keyword%'"`).
    - Không ghi cứng (hard-code) đường dẫn thư mục cá nhân của một máy cụ thể (như `C:\Users\TenRieng\...`) vào trong source code.
@@ -184,11 +183,11 @@ Buổi nghiệm thu với Khách hàng (`@trieuwu`) sẽ chấm điểm theo 4 n
 
 | Hạng mục Đánh giá | Trọng số | Nội dung Kiểm tra Cụ thể |
 | :--- | :---: | :--- |
-| **1. Sản phẩm Chạy thực tế (MVP & Edge Cases)** | **35%** | - Giao diện Windows Desktop màn hình ngang mượt mà, đủ 3 màn hình (`Dashboard`, `Calendar`, `Transactions`).<br>- Bấm **Sync iCloud CSV** với bộ dữ liệu test của Khách hàng (có lùi ngày về tháng trước, có danh mục mới, có ghi chú gắn `*`, có 1 dòng cố tình nhập sai số tiền) $\rightarrow$ App xử lý mượt, không crash, không mất dữ liệu.<br>- Bấm **Export Excel** ra đúng file `.xlsx` tách nhiều Sheet theo từng `MM-YYYY`. |
+| **1. Sản phẩm Chạy thực tế (MVP & Edge Cases)** | **35%** | - Giao diện Windows Desktop màn hình ngang mượt mà, đủ 3 màn hình (`Dashboard`, `Calendar`, `Transactions`).<br>- Bấm **Sync iCloud CSV** với bộ dữ liệu test (có lùi ngày về tháng trước, danh mục mới, ghi chú gắn `*`, 1 dòng sai số tiền) → xử lý ổn định, không crash, không mất dữ liệu.<br>- Bấm **Export Excel** ra đúng file `.xlsx` tách nhiều Sheet theo từng `MM-YYYY`. |
 | **2. Kiến trúc Code, Bảo mật & Kiểm thử** | **25%** | - Phân tầng thư mục đúng chuẩn, sử dụng Riverpod + Drift Reactive Streams đúng cách.<br>- Đảm bảo đủ 5 bất biến I1–I5 và các biện pháp bảo mật ở Mục 5 (chống Excel Formula Injection, bắt lỗi khóa file, lưu tiền kiểu `int`).<br>- `flutter analyze` không có lỗi (0 errors) và có Unit Tests chạy pass (`flutter test`). |
 | **3. Quản lý Git & Điều phối AI Agents** | **20%** | - Lịch sử nhánh (`main`, `develop`, `feat/...`) sạch đẹp, commit tuân thủ đúng Conventional Commits tiếng Việt.<br>- **Tuyệt đối không có dấu vết `Co-Authored-By` của AI** và không commit file rác.<br>- Có sử dụng PR Template và review chéo giữa các thành viên; có file cấu hình hướng dẫn AI Agent (`CLAUDE.md` / `AGENTS.md`). |
 | **4. Tài liệu hóa & Bảo vệ Sản phẩm (Pitching & Docs)** | **20%** | - File [`README.md`](README.md) được trình bày chuyên nghiệp, đầy đủ thông tin nhóm (PO, Dev, Tester), bảng trạng thái tính năng, hướng dẫn cài đặt và ít nhất 3 sơ đồ `mermaid` rõ ràng.<br>- Cả 3 thành viên đều hiểu rõ luồng chạy của hệ thống và trả lời được câu hỏi chất vấn kỹ thuật từ Khách hàng. |
 
 ---
 
-Chúc 3 bạn có một kỳ Sprint 48h thật bùng nổ, học được cách làm chủ công cụ AI và tạo ra một sản phẩm thực tế đáng tự hào! Mọi thắc mắc về yêu cầu nghiệp vụ của khách hàng, **PO** của nhóm hãy tổng hợp và trao đổi trực tiếp với **Hà Tiến Triệu ([@trieuwu](https://github.com/trieuwu))**.
+Mọi thắc mắc về yêu cầu nghiệp vụ trong quá trình làm, **PO** của nhóm tổng hợp và trao đổi trực tiếp với **Hà Tiến Triệu ([@trieuwu](https://github.com/trieuwu))**.

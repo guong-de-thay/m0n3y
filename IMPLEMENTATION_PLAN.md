@@ -1,31 +1,31 @@
-# Tài Liệu Đặc Tả Kỹ Thuật & Hướng Dẫn Triển Khai Dự Án: `m0n3y`
-**Ứng Dụng Quản Lý Tài Chính Cá Nhân (Flutter Windows Desktop — Sprint Thực Chiến 2 Ngày)**
+# Đặc tả kỹ thuật và hướng dẫn triển khai: `m0n3y`
+**Ứng dụng quản lý tài chính cá nhân (Flutter Windows Desktop — 2 ngày)**
 
 ---
 
-## 1. Bối cảnh Dự án & Yêu cầu Khách hàng (Business Brief)
+## 1. Bối cảnh và yêu cầu nghiệp vụ
 
-Khách hàng cần một ứng dụng quản lý tài chính cá nhân chạy trực tiếp trên máy tính **Windows (`Windows Native Desktop`)** theo triết lý **Offline-first** (dữ liệu lưu cục bộ trên máy, tốc độ phản hồi tức thì, bảo mật tuyệt đối).
+Cần xây dựng một ứng dụng quản lý tài chính cá nhân chạy trên **Windows Desktop**, hoạt động **offline-first** (dữ liệu lưu cục bộ bằng SQLite, không phụ thuộc máy chủ).
 
-### Bài toán thực tế cần giải quyết:
-1. **Khi đang đi ngoài đường**: Khách hàng dùng iPhone (thông qua **Apple Shortcuts**) để bấm nhập nhanh khoản thu/chi vừa phát sinh. Dữ liệu được nối tiếp (append) vào một file `pending_transactions.csv` nằm trong thư mục **iCloud Drive**.
-2. **Khi ngồi trước máy tính Windows**:
-   - Thư mục iCloud Drive đã tự đồng bộ file `pending_transactions.csv` về máy tính.
-   - Khách hàng mở ứng dụng **`m0n3y`**, bấm nút **"Sync iCloud CSV"** $\rightarrow$ Ứng dụng đọc file CSV, chuẩn hóa dữ liệu, tự động xử lý các khoản nhập bù/lùi ngày (backdate), tự động tạo danh mục mới nếu chưa có, lưu toàn bộ vào cơ sở dữ liệu **SQLite**, sau đó **làm rỗng file CSV** để sẵn sàng cho đợt nhập tiếp theo.
-   - Khách hàng theo dõi bức tranh tài chính trên giao diện **Màn hình ngang (Desktop Landscape)** gồm 3 khu vực: **Dashboard (Tổng quan & Ghi chú đáng chú ý)**, **Calendar View (Lịch thu chi theo tháng/ngày)**, và **Transactions (Bảng tra cứu, lọc & thêm/sửa/xóa giao dịch)**.
-   - Khi cần lưu trữ hoặc gửi báo cáo, khách hàng bấm **"Export Excel"** $\rightarrow$ Ứng dụng xuất ra file `.xlsx`, tự động **chia từng Sheet theo từng Tháng-Năm (`MM-YYYY`)**.
+### Bài toán cần giải quyết:
+1. **Khi đi ngoài đường**: dùng iPhone (qua **Apple Shortcuts**) nhập nhanh khoản thu/chi vừa phát sinh, nối thêm một dòng vào file `pending_transactions.csv` trong **iCloud Drive**.
+2. **Khi dùng máy tính Windows**:
+   - iCloud Drive tự đồng bộ file `pending_transactions.csv` về máy.
+   - Mở **`m0n3y`**, bấm **"Sync iCloud CSV"** → ứng dụng đọc file CSV, chuẩn hóa dữ liệu, xử lý các khoản nhập lùi ngày (backdate), tự tạo danh mục mới nếu chưa có, lưu vào **SQLite**, rồi dọn các dòng đã nhập khỏi file CSV.
+   - Theo dõi thu chi trên giao diện màn hình ngang gồm 3 khu vực: **Dashboard (Tổng quan & Visual Notes)**, **Calendar View (Lịch thu chi theo tháng/ngày)**, và **Transactions (Tra cứu, lọc & thêm/sửa/xóa giao dịch)**.
+   - Khi cần lưu trữ hoặc gửi báo cáo, bấm **"Export Excel"** → xuất file `.xlsx`, tách mỗi tháng-năm (`MM-YYYY`) thành một Sheet riêng.
 
 ```mermaid
 flowchart LR
-    subgraph iPhone["📱 iPhone (Apple Shortcuts)"]
+    subgraph iPhone["iPhone (Apple Shortcuts)"]
         SC["Nhập nhanh Thu/Chi\n(Định dạng dd/MM/yyyy)"]
     end
 
-    subgraph iCloud["☁️ iCloud Drive (Folder trên Windows)"]
+    subgraph iCloud["iCloud Drive (Folder trên Windows)"]
         CSV["pending_transactions.csv"]
     end
 
-    subgraph DesktopApp["💻 m0n3y Flutter Windows App"]
+    subgraph DesktopApp["m0n3y Flutter Windows App"]
         SYNC["CsvSyncService\n(Parse dd/MM/yyyy, Auto-Category, Backdate)"]
         DB[("SQLite (Drift ORM)\nCategories | Transactions | SyncBatches")]
         RP["Riverpod Providers\n(Reactive Streams)"]
@@ -258,11 +258,11 @@ lib/
   2. **Đọc & Bỏ qua Header**: Đọc nội dung file bằng bảng mã `UTF-8`. Dùng `CsvToListConverter()` tách dòng. Nếu dòng đầu tiên chứa chữ `"Ngày"` hoặc `"Date"` thì bỏ qua dòng Header.
   3. **Parse từng dòng & Chuẩn hóa**:
      - **Ngày (`Cột 0`)**: Dùng `DateFormat('dd/MM/yyyy').parseStrict(rawDate.trim())`. Gán vào `transaction_date`. Tạo `year_month = "YYYY-MM"`.
-     - **Loại (`Cột 1`)**: Chuẩn hóa chữ thường: `"thu"` hoặc `"income"` $\rightarrow$ `'income'`; `"chi"` hoặc `"expense"` $\rightarrow$ `'expense'`.
+     - **Loại (`Cột 1`)**: Chuẩn hóa chữ thường: `"thu"` hoặc `"income"` → `'income'`; `"chi"` hoặc `"expense"` → `'expense'`.
      - **Danh mục (`Cột 2`)**: Gọi `categoriesDao.getOrCreateByName(name: rawCategory, type: type)`. Hàm này tìm theo `normalized_name = rawCategory.trim().toLowerCase()`. Nếu chưa có trong DB thì tự động `INSERT` danh mục mới và trả về `category_id`.
      - **Số tiền (`Cột 3`)**: Loại bỏ các ký tự không phải số (như dấu chấm, phẩy, chữ `đ`, `k` nếu có) rồi `int.parse()`. Yêu cầu `amount > 0`.
      - **Ghi chú & Cờ Đáng chú ý (`Cột 4`)**:
-       - Nếu ghi chú bắt đầu bằng `*`, `!` hoặc có chứa `#note`, hoặc là khoản chi có `amount >= 500000` (500.000 ₫) và có nội dung ghi chú $\rightarrow$ Gán `is_notable = 1` (đồng thời cắt bỏ dấu `*` ở đầu chuỗi để hiển thị sạch đẹp).
+       - Nếu ghi chú bắt đầu bằng `*`, `!` hoặc có chứa `#note`, hoặc là khoản chi có `amount >= 500000` (500.000 ₫) và có nội dung ghi chú → gán `is_notable = 1` (đồng thời bỏ dấu `*` ở đầu chuỗi khi lưu/hiển thị).
   4. **Ghi Database trong 1 Transaction duy nhất**:
      - Dùng `db.transaction(() async { ... })` để Insert bản ghi vào `sync_batches` và Insert hàng loạt vào `transactions`.
   5. **Làm rỗng file CSV an toàn**:
@@ -280,42 +280,41 @@ lib/
 
 ---
 
-## 7. Kế hoạch Phân công Thực chiến 2 Ngày cho Team 3 Người (48h Sprint)
+## 7. Kế hoạch phân công 2 ngày cho nhóm 3 người
 
-Để 3 thành viên làm việc nhịp nhàng như một team dự án thực tế mà không chờ đợi hay đụng code nhau, hãy tuân thủ quy trình dưới đây:
+Chia việc theo 3 thư mục độc lập để cả 3 thành viên làm song song, hạn chế xung đột Git:
 
-### ⏱️ Giờ 01 – Giờ 02 (Sáng Ngày 1): Khởi tạo & Chốt Hợp đồng Dữ liệu (Làm chung)
+### Giờ 01 – Giờ 02 (Sáng Ngày 1): Khởi tạo & Chốt hợp đồng dữ liệu (Làm chung)
 - Nhóm trưởng khởi tạo Git repo, cài toàn bộ packages ở **Mục 2.2**.
 - Cùng tạo khung thư mục ở **Mục 5** và chốt tên các Model/Entity cơ bản.
 - Tạo bộ **Mock Data / Seed Transactions** (khoảng 20-30 giao dịch mẫu trải dài qua 2 tháng `10/2026` và `11/2026`) để Thành viên #2 và #3 có dữ liệu hiển thị lên UI ngay lập tức mà không phải chờ tính năng Sync CSV hoàn tất.
 
-### 👨‍💻 Phân công độc lập theo 3 Nhánh (Từ Giờ 03 Ngày 1 đến Chiều Ngày 2)
+### Phân công độc lập theo 3 nhánh (Từ Giờ 03 Ngày 1 đến Chiều Ngày 2)
 
-| Thành viên | Nhánh Git & Phạm vi File | Nhiệm vụ cụ thể | Tiêu chí Nghiệm thu (Definition of Done) |
+| Thành viên | Nhánh Git & Phạm vi File | Nhiệm vụ cụ thể | Tiêu chí nghiệm thu |
 | :--- | :--- | :--- | :--- |
-| **Thành viên #1**<br>*(Data, Sync CSV & Excel)* | `feat/data-and-io`<br>- `lib/data/**`<br>- `lib/features/icloud_sync/**`<br>- `lib/features/excel_export/**` | 1. Xây dựng bảng Drift SQLite (`app_database.dart`), DAOs, Seed Categories.<br>2. Viết `CsvSyncService` đọc file CSV chuẩn `dd/MM/yyyy`, lùi ngày, tự tạo danh mục mới, làm rỗng file sau sync.<br>3. Viết `ExcelExportService` xuất file `.xlsx` chia Sheet theo `MM-YYYY`.<br>4. Viết Unit Test kiểm thử bộ đọc CSV & xuất Excel. | - Import thử 1 file CSV mẫu có cả ngày hôm nay, ngày tháng trước và danh mục mới $\rightarrow$ Vào DB đủ 100%, file CSV tự sạch.<br>- Xuất file Excel mở trên MS Excel thấy rõ từng tab `10-2026`, `11-2026`, cột tiền cộng `SUM` được. |
+| **Thành viên #1**<br>*(Data, Sync CSV & Excel)* | `feat/data-and-io`<br>- `lib/data/**`<br>- `lib/features/icloud_sync/**`<br>- `lib/features/excel_export/**` | 1. Xây dựng bảng Drift SQLite (`app_database.dart`), DAOs, Seed Categories.<br>2. Viết `CsvSyncService` đọc file CSV chuẩn `dd/MM/yyyy`, lùi ngày, tự tạo danh mục mới, làm rỗng file sau sync.<br>3. Viết `ExcelExportService` xuất file `.xlsx` chia Sheet theo `MM-YYYY`.<br>4. Viết Unit Test kiểm thử bộ đọc CSV & xuất Excel. | - Import thử 1 file CSV mẫu có ngày hôm nay, ngày tháng trước và danh mục mới → vào DB đủ, file CSV tự dọn.<br>- Xuất file Excel mở trên MS Excel thấy rõ từng tab `10-2026`, `11-2026`, cột tiền cộng `SUM` được. |
 | **Thành viên #2**<br>*(Layout, Bảng Giao dịch & Lịch)* | `feat/transactions-calendar`<br>- `lib/core/widgets/**`<br>- `lib/features/transactions/**`<br>- `lib/features/calendar_view/**` | 1. Dựng `DesktopShell` (`NavigationRail` bên trái + `TopActionBar` bên trên).<br>2. Màn hình **Transactions**: Bảng danh sách giao dịch, thanh Filter (Khoảng ngày, Danh mục, Thu/Chi, Tìm kiếm ghi chú), Dialog Thêm/Sửa/Xóa giao dịch.<br>3. Màn hình **Calendar View**: Chia 2 panel (Lưới lịch tháng 65% bên trái hiện `+Thu / -Chi` từng ngày; Panel chi tiết ngày 35% bên phải). | - Lọc giao dịch theo ngày/danh mục/từ khóa phản hồi tức thì.<br>- Thêm/Sửa/Xóa giao dịch trên UI cập nhật ngay vào SQLite.<br>- Click vào bất kỳ ngày nào trên Lịch tháng sẽ hiện đúng danh sách các khoản thu/chi và ghi chú của ngày đó ở cột bên phải. |
-| **Thành viên #3**<br>*(Dashboard, Biểu đồ & Visual Notes)* | `feat/dashboard-settings`<br>- `lib/core/theme/**`<br>- `lib/core/utils/**`<br>- `lib/features/dashboard/**` | 1. Thiết kế `AppTheme` chuẩn Desktop hiện đại, rõ ràng, dễ nhìn.<br>2. Màn hình **Dashboard**: 3 thẻ KPI (Tổng số dư, Thu tháng, Chi tháng) có bộ chọn chuyển tháng.<br>3. Biểu đồ `fl_chart`: Biểu đồ cột Thu-Chi và PieChart tỷ trọng danh mục chi tiêu.<br>4. Khu vực **Visual Notes**: Hiển thị đẹp mắt các khoản chi tiêu lớn kèm ghi chú và các ghi chú được gắn dấu `*`.<br>5. Dialog cấu hình đường dẫn file CSV iCloud. | - Khi bấm Sync CSV hoặc thêm giao dịch mới, 3 thẻ KPI, Biểu đồ `fl_chart` và bảng **Visual Notes** tự động nhảy số ngay lập tức.<br>- Bảng Visual Notes hiển thị nổi bật lý do các khoản chi lớn hoặc các ghi chú quan trọng trong tháng. |
+| **Thành viên #3**<br>*(Dashboard, Biểu đồ & Visual Notes)* | `feat/dashboard-settings`<br>- `lib/core/theme/**`<br>- `lib/core/utils/**`<br>- `lib/features/dashboard/**` | 1. Thiết kế `AppTheme` cho Desktop rõ ràng, dễ nhìn.<br>2. Màn hình **Dashboard**: 3 thẻ KPI (Tổng số dư, Thu tháng, Chi tháng) có bộ chọn chuyển tháng.<br>3. Biểu đồ `fl_chart`: Biểu đồ cột Thu-Chi và PieChart tỷ trọng danh mục chi tiêu.<br>4. Khu vực **Visual Notes**: hiển thị các khoản chi tiêu lớn kèm ghi chú và các ghi chú gắn dấu `*`.<br>5. Dialog cấu hình đường dẫn file CSV iCloud. | - Khi bấm Sync CSV hoặc thêm giao dịch mới, 3 thẻ KPI, Biểu đồ `fl_chart` và bảng **Visual Notes** tự động nhảy số ngay lập tức.<br>- Bảng Visual Notes hiển thị rõ lý do các khoản chi lớn hoặc các ghi chú quan trọng trong tháng. |
 
 ---
 
-## 8. Định hướng Phát triển Dài hạn (Post-MVP Backlog — Lưu trữ cho Giai đoạn 2)
+## 8. Định hướng mở rộng sau MVP (Giai đoạn 2)
 
 > [!NOTE]
-> *Mục này dùng để lưu lại định hướng mở rộng sau khi hoàn thành 2 ngày phát triển bản MVP. Trong 2 ngày đầu, team chỉ cần đảm bảo đã tạo sẵn 3 cột dự phòng (`merchant_name`, `receipt_image_path`, `external_ref`) trong bảng `transactions` như ở Mục 4.1.*
+> *Mục này lưu định hướng mở rộng sau bản MVP. Ở giai đoạn đầu chỉ cần tạo sẵn 3 cột nullable (`merchant_name`, `receipt_image_path`, `external_ref`) trong bảng `transactions` như Mục 4.1.*
 
-### Tính năng Mục tiêu Giai đoạn 2: Bóc tách & Chuẩn hóa Ảnh Hóa Đơn / Chuyển Khoản từ Điện thoại (Smart Receipt Image-to-DB Pipeline)
+### Đọc ảnh hóa đơn / ảnh chụp chuyển khoản từ điện thoại
 
-Thay vì chỉ nhập chữ qua Apple Shortcuts, ở giai đoạn tiếp theo hệ thống sẽ cho phép người dùng **ném trực tiếp ảnh chụp hóa đơn giấy (siêu thị, cafe, ăn uống) hoặc ảnh chụp màn hình chuyển khoản ngân hàng (Vietcombank, Techcombank, MB, MoMo...) từ điện thoại lên** để hệ thống tự động bóc tách, chuẩn hóa và đẩy vào Database:
+Thay vì chỉ nhập chữ qua Apple Shortcuts, giai đoạn sau cho phép đưa ảnh chụp hóa đơn hoặc ảnh chụp màn hình tài khoản/chuyển khoản (Vietcombank, Techcombank, MB, MoMo...) lên để tự động bóc tách và lưu vào DB:
 
-1. **Cơ chế gửi ảnh từ Điện thoại lên (Image Ingestion)**:
-   - Người dùng chọn 1 hoặc nhiều ảnh hóa đơn / màn hình chuyển khoản trên điện thoại $\rightarrow$ Ném vào thư mục đồng bộ (ví dụ: `iCloud Drive/m0n3y/inbox_images/`) hoặc đẩy qua một hàng đợi Cloud Staging / Bot trung gian.
-2. **Động cơ Bóc tách & Chuẩn hóa tự động (Extraction & Normalization Engine)**:
-   - **Bóc tách (AI Vision / OCR)**: Đọc ảnh để lấy ra Số tiền thanh toán cuối cùng, Ngày giờ giao dịch trên hóa đơn, Tên cửa hàng / Người nhận tiền (`merchant_name`), Nội dung / Các món chính (`note`), và Mã giao dịch ngân hàng (`external_ref`).
-   - **Chuẩn hóa Số tiền**: Tự động quy đổi mọi định dạng tiền trên ảnh (`"1.250.000 đ"`, `"1,250,000 VND"`, `"150k"`) về số nguyên `INTEGER` chuẩn (`1250000`).
-   - **Chuẩn hóa Ngày tháng (Auto-Backdate theo ảnh)**: Tự động lấy ngày giờ in trên hóa đơn/biên lai chuyển khoản quy về chuẩn `dd/MM/yyyy` để gán vào `transaction_date` (dù cuối tuần mới gom 20 ảnh ném lên cùng lúc thì hệ thống vẫn tự xếp đúng từng khoản chi về đúng ngày thực tế trong quá khứ).
-   - **Chuẩn hóa & Tự học Danh mục (`Merchant-to-Category Mapping`)**: Dựa vào `merchant_name` hoặc nội dung chuyển khoản (VD: `"Highlands"`, `"WinMart"`, `"Grab"`, `"Điện lực"`) để tự động gán vào đúng `category_id` trong Database.
-   - **Chống trùng lặp tại Database**: Đối chiếu `external_ref` (mã giao dịch ngân hàng / mã băm SHA-256 của ảnh) và cặp `(transaction_date, amount)` để phát hiện nếu hóa đơn đó đã được quét hoặc đã nhập tay trước đó.
-3. **Lưu trữ & Đối soát trong Database**:
-   - Đẩy bản ghi đã chuẩn hóa vào bảng `transactions` với `source = 'receipt_ocr'` kèm đường dẫn ảnh hóa đơn đã nén (`receipt_image_path`) để khi click vào giao dịch trên Desktop có thể mở xem lại ảnh chứng từ gốc.
-   - Hỗ trợ chế độ **Duyệt nhanh (Split-View Review)** cho những hóa đơn bị mờ hoặc độ tin cậy thấp trước khi chốt sổ.
+1. **Nhận ảnh đầu vào**:
+   - Chọn hoặc dán 1 hay nhiều ảnh hóa đơn / màn hình chuyển khoản → đưa vào thư mục đồng bộ (`iCloud Drive/m0n3y/inbox_images/`) hoặc chọn trực tiếp từ ứng dụng.
+2. **Bóc tách và chuẩn hóa**:
+   - **OCR / Vision**: đọc số tiền, ngày giờ giao dịch, tên cửa hàng/người nhận (`merchant_name`), nội dung (`note`) và mã giao dịch (`external_ref`).
+   - **Chuẩn hóa số tiền**: quy đổi các định dạng tiền trên ảnh (`"1.250.000 đ"`, `"1,250,000 VND"`, `"150k"`) về số nguyên `INTEGER` (`1250000`).
+   - **Chuẩn hóa ngày tháng**: lấy ngày trên hóa đơn/biên lai theo `dd/MM/yyyy` gán vào `transaction_date`.
+   - **Gợi ý danh mục**: dựa vào `merchant_name` hoặc nội dung để gán `category_id`.
+   - **Chống trùng lặp**: đối chiếu `external_ref` (mã giao dịch / hash ảnh) và cặp `(transaction_date, amount)`.
+3. **Duyệt và lưu DB**:
+   - Cho người dùng xem lại, chỉnh sửa các dòng mờ hoặc chưa chắc chắn trước khi lưu với `source = 'receipt_ocr'` và đường dẫn ảnh (`receipt_image_path`).

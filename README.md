@@ -1,45 +1,34 @@
-<div align="center">
+# `m0n3y` — Quản lý tài chính cá nhân (Windows Desktop)
 
-# 💰 `m0n3y` — Quản Lý Tài Chính Cá Nhân (Windows Desktop)
+Ứng dụng quản lý thu chi offline-first trên Windows Desktop, kết hợp đồng bộ nhanh từ iPhone qua file CSV trên iCloud Drive.
 
-**Dự án Thực chiến Phát triển Sản phẩm với AI Agents (48h Product Sprint)**  
-*Hệ thống quản lý thu chi Offline-first trên Windows Desktop kết hợp đồng bộ nhanh từ iPhone qua iCloud Drive*
-
-<p>
-  <img src="https://img.shields.io/badge/Platform-Windows%20Desktop-0078D6?logo=windows&logoColor=white" alt="Windows Desktop">
-  <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white" alt="Flutter">
-  <img src="https://img.shields.io/badge/State-Riverpod-2B6CB0" alt="Riverpod">
-  <img src="https://img.shields.io/badge/Database-SQLite%20(Drift)-003B57?logo=sqlite&logoColor=white" alt="SQLite Drift">
-  <img src="https://img.shields.io/badge/Sprint-48%20Hours-orange" alt="48h Sprint">
-</p>
-
-</div>
+- **Nền tảng:** Flutter Windows Desktop
+- **State:** Riverpod (`flutter_riverpod`)
+- **Database:** SQLite qua Drift ORM
 
 ---
 
-## 1. Giới thiệu & Bối cảnh Dự án
+## 1. Giới thiệu dự án
 
-Repository này được thiết lập bởi **Hà Tiến Triệu ([@trieuwu](https://github.com/trieuwu))** với vai trò **Khách hàng (Project Sponsor) & Người hướng dẫn (Tech Mentor)**.
+Repository do **Hà Tiến Triệu ([@trieuwu](https://github.com/trieuwu))** khởi tạo với vai trò **Khách hàng / Mentor**.
 
-Đây là bài tập thực chiến kéo dài **2 ngày (48 giờ)** dành cho đội ngũ 3 thành viên nhằm rèn luyện đồng thời hai năng lực cốt lõi:
-1. **Làm chủ quy trình điều phối AI Agents** (Claude Code, Antigravity, Cursor...) để xây dựng phần mềm có kỷ luật kiến trúc, không phụ thuộc mù quáng vào AI.
-2. **Trải nghiệm quy trình phát triển sản phẩm thực tế với khách hàng**: từ đọc hiểu đặc tả, tự tổ chức đội ngũ theo mô hình **PO – Dev – Tester**, quản lý nhánh Git trực tiếp trên repository gốc, thiết kế luồng hệ thống, đảm bảo bảo mật/toàn vẹn dữ liệu cho đến bàn giao nghiệm thu.
+Đây là dự án thực hành 2 ngày (48 giờ) cho nhóm 3 người nhằm luyện hai việc:
+1. Dùng công cụ AI (Claude Code, Antigravity, Cursor...) có kiểm soát: chia nhỏ việc, kiểm tra lại code và test thay vì bấm nhận mù quáng.
+2. Làm việc theo quy trình thực tế trên cùng một repo: phân vai **PO – Dev – Tester**, quản lý nhánh Git, vẽ luồng hệ thống, giữ toàn vẹn dữ liệu/bảo mật và nghiệm thu.
 
-### Tài liệu Dự án (Bắt buộc đọc kỹ trước khi code)
+### Tài liệu dự án
 
 | Tài liệu | Mục đích |
 | :--- | :--- |
-| [**`REQUIREMENTS.md`**](REQUIREMENTS.md) | **Đề bài & Quy chế làm việc**: Quy định về vai trò (PO, Dev, Tester), quy trình Git & nhánh trên repo gốc, kỷ luật dùng AI Agents, yêu cầu tự định hướng MVP, vẽ sơ đồ luồng xử lý, tiêu chuẩn bảo mật và tiêu chí nghiệm thu. |
-| [**`IMPLEMENTATION_PLAN.md`**](IMPLEMENTATION_PLAN.md) | **Đặc tả kỹ thuật & Hướng dẫn triển khai**: Yêu cầu nghiệp vụ của khách hàng, Tech Stack bắt buộc, lược đồ SQLite (Drift), cấu trúc thư mục và gợi ý chia việc trong 2 ngày. |
-| [**`.github/pull_request_template.md`**](.github/pull_request_template.md) | Mẫu Pull Request bắt buộc phải điền đầy đủ mỗi khi tạo PR gộp code. |
+| [**`REQUIREMENTS.md`**](REQUIREMENTS.md) | Đề bài và quy chế làm việc: vai trò, quy trình Git, cách dùng AI có kỷ luật, yêu cầu sơ đồ, bảo mật và tiêu chí nghiệm thu. |
+| [**`IMPLEMENTATION_PLAN.md`**](IMPLEMENTATION_PLAN.md) | Đặc tả kỹ thuật: bài toán nghiệp vụ, Tech Stack, lược đồ SQLite (Drift), cấu trúc thư mục và kế hoạch chia việc. |
+| [**`.github/pull_request_template.md`**](.github/pull_request_template.md) | Mẫu Pull Request cần điền khi mở PR. |
 
 ---
 
-## 2. Đội ngũ Phát triển & Phân công Vai trò
+## 2. Thành viên và phân công
 
-> **Hướng dẫn cho nhóm**: Trong Pull Request đầu tiên (`docs/cap-nhat-thong-tin-nhom`), 3 thành viên tự thảo luận để nhận 3 vai trò điều phối (**PO**, **Dev**, **Tester**) và điền đầy đủ thông tin vào bảng dưới đây.
->
-> ⚠️ **QUY TẮC BẮT BUỘC ("100% Hands-on Coding")**: Việc chia role `PO` – `Dev` – `Tester` là để phân rõ trách nhiệm đầu mối (ai chốt nghiệp vụ, ai gác cổng kiến trúc, ai gác cổng chất lượng), **TUYỆT ĐỐI KHÔNG CÓ NGHĨA LÀ PO HAY TESTER CHỈ NGỒI VIẾT TÀI LIỆU / CHỜ TEST**. Cả 3 thành viên đều là **Core Developers**, mỗi người bắt buộc phải trực tiếp cầm 1 trong 3 nhánh code chính (~33% khối lượng code ứng dụng) và dùng AI Agents đẩy tốc độ phát triển lên tối đa! Khi chấm điểm sẽ kiểm tra `git log` đóng góp code thực tế của cả 3 người.
+> Lưu ý: Chia vai `PO` – `Dev` – `Tester` chỉ để rõ người phụ trách từng đầu việc điều phối; cả 3 thành viên đều trực tiếp code một phân hệ (~1/3 khối lượng) và được đánh giá qua lịch sử commit thực tế.
 
 | Vai trò (Role) | Họ và Tên | GitHub | Nhánh làm việc chính | Phân hệ kỹ thuật phụ trách |
 | :--- | :--- | :--- | :--- | :--- |
@@ -50,29 +39,26 @@ Repository này được thiết lập bởi **Hà Tiến Triệu ([@trieuwu](ht
 
 ---
 
-## 3. Định hướng MVP & Trạng thái Tính năng
+## 3. Trạng thái tính năng
 
-> **Hướng dẫn cho nhóm**: Cập nhật trạng thái thực tế của từng hạng mục trong quá trình phát triển theo 3 nhãn:
-> - **`ĐÃ CÓ`**: Đã chạy ổn định và có kiểm thử trên nhánh `develop` / `main`.
-> - **`SẼ LÀM`**: Nằm trong phạm vi cam kết của MVP 2 ngày và đang triển khai.
-> - **`HƯỚNG`**: Định hướng mở rộng sau MVP (Post-MVP Phase 2), đã chuẩn bị sẵn nền móng trong thiết kế.
+- **`ĐÃ CÓ`**: Đã chạy ổn định và có kiểm thử trên nhánh `develop` / `main`.
+- **`SẼ LÀM`**: Nằm trong phạm vi MVP và đang triển khai.
+- **`HƯỚNG`**: Định hướng mở rộng giai đoạn sau, đã chừa sẵn cột trong schema.
 
 | Hạng mục / Tính năng | Mô tả & Bất biến kỹ thuật | Trạng thái |
 | :--- | :--- | :---: |
-| **Tầng Cơ sở dữ liệu SQLite (Drift ORM)** | Lưu trữ `categories`, `transactions`, `sync_batches`. Tiền tệ bắt buộc lưu kiểu `INTEGER` (VNĐ) để không sai số dấu phẩy động. | `ĐÃ CÓ` |
-| **Đồng bộ CSV từ iCloud Drive (`CsvSyncService`)** | Đọc `pending_transactions.csv` chuẩn ngày `dd/MM/yyyy`, hỗ trợ lùi ngày (`transaction_date`), tự tạo danh mục mới, xóa trắng file an toàn sau khi commit DB. Đường dẫn file xem và đổi được qua hộp thoại "Cấu hình file CSV" trên Dashboard. Phần logic đã xong và có test; nút "Sync iCloud CSV" trên `TopActionBar` chưa được nối (`lib/app.dart` chưa truyền `onSyncCsv`). | `ĐÃ CÓ` |
+| **Tầng Cơ sở dữ liệu SQLite (Drift ORM)** | Lưu trữ `categories`, `transactions`, `sync_batches`, `fixed_expenses`, `fixed_expense_entries` (schema v2). Tiền tệ lưu kiểu `INTEGER` (VNĐ) để không sai số dấu phẩy động. | `ĐÃ CÓ` |
+| **Đồng bộ CSV từ iCloud Drive (`CsvSyncService`)** | Đọc `pending_transactions.csv` chuẩn ngày `dd/MM/yyyy`, hỗ trợ lùi ngày (`transaction_date`), tự tạo danh mục mới, xóa dòng đã nhập sau khi commit DB. Đường dẫn file xem/đổi qua hộp thoại "Cấu hình file CSV" trên Dashboard; nút "Sync iCloud CSV" trên `TopActionBar` đã nối vào `syncControllerProvider` (PR #13). | `ĐÃ CÓ` |
 | **Màn hình Tổng quan (`Dashboard`)** | Bộ chọn tháng; 4 thẻ KPI (Số dư lũy kế đến hết tháng đang xem, Còn phải trả của chi tiêu cố định, Thu tháng, Chi tháng); biểu đồ cột Thu–Chi 6 tháng và PieChart cơ cấu chi theo danh mục (`fl_chart`); bảng **Visual Notes** (khoản chi từ 500.000 ₫ có ghi chú, hoặc giao dịch đánh dấu `*`, `!`, `#note`, "Đáng chú ý"). | `ĐÃ CÓ` |
 | **Chi tiêu cố định hàng tháng (tab trong `Dashboard`)** | Nhập trước các khoản phải trả mỗi tháng (tiền nhà, Internet…); tick "Đã trả" thì ghi một giao dịch Chi thật nên Số dư, Calendar, Transactions và Excel tự đúng. Thẻ **Còn phải trả** (ngang thẻ Số dư) hiện số còn nợ và "Dư sau khi trừ", đủ thì hiện "Đã thanh toán các khoản chi cố định". Khoản chưa tick sang tháng sau được hỏi lại (Đã trả / Chưa trả / Không cần trả nữa), "Chưa trả" giữ đến khi xử lý; nhắc trong 3 ngày cuối tháng. Thiết kế: `docs/thiet-ke-chi-tieu-co-dinh.md`. | `ĐÃ CÓ` |
 | **Màn hình Lịch chi tiêu (`Calendar View`)** | Bố cục 2 panel màn hình ngang: Lưới lịch tháng bên trái hiển thị `+Thu / -Chi` từng ngày + Panel chi tiết giao dịch của ngày đang chọn bên phải. | `ĐÃ CÓ` |
 | **Màn hình Quản lý Giao dịch (`Transactions`)** | Bảng dữ liệu Desktop, bộ lọc đa chiều (khoảng ngày tự đảo khi chọn ngược, danh mục, loại thu/chi, từ khóa ghi chú) và hộp thoại Thêm / Sửa / Xóa giao dịch. | `ĐÃ CÓ` |
-| **Xuất Báo cáo Excel (`ExcelExportService`)** | Xuất file `.xlsx` tự động tách từng Sheet theo tháng (`MM-YYYY`), có tổng kết Thu - Chi - Dư và chống lỗi CSV/Formula Injection. Phần logic đã xong và có test; nút "Xuất Excel" trên `TopActionBar` chưa được nối (`lib/app.dart` chưa truyền `onExportExcel`). | `ĐÃ CÓ` |
-| **Bóc tách Ảnh Hóa đơn từ Điện thoại (OCR/Vision)** | Ném ảnh hóa đơn / màn hình chuyển khoản từ điện thoại lên $\rightarrow$ bóc tách số tiền, ngày giờ, tên quán $\rightarrow$ chuẩn hóa & đẩy vào Database. | `HƯỚNG` |
+| **Xuất Báo cáo Excel (`ExcelExportService`)** | Xuất file `.xlsx` tự động tách từng Sheet theo tháng (`MM-YYYY`), tách ô tổng kết nhãn và số (`#,##0`), đặt độ rộng cột và chống Formula Injection (PR #14); nút "Xuất Excel" trên `TopActionBar` đã nối vào `exportControllerProvider` (PR #13). | `ĐÃ CÓ` |
+| **Đọc ảnh chụp màn hình tài khoản / hóa đơn (OCR/Vision)** | Tải ảnh chụp màn hình tài khoản hoặc hóa đơn lên → đọc số tiền, ngày, nội dung → cho duyệt lại rồi lưu vào DB (Issue #17). | `HƯỚNG` |
 
 ---
 
-## 4. Kiến trúc & Các Luồng Hệ thống (Do nhóm tự thiết kế & bổ sung)
-
-> **Yêu cầu**: Nhóm phát triển tự vẽ và cập nhật các sơ đồ `mermaid` cùng thuyết minh kiến trúc vào khu vực này theo đúng yêu cầu tại Mục 4 của file [`REQUIREMENTS.md`](REQUIREMENTS.md).
+## 4. Kiến trúc và các luồng hệ thống
 
 ### 4.1. Sơ đồ Kiến trúc Tổng thể
 Dữ liệu đi một chiều: Drift phát lại Stream mỗi khi bảng đổi, các tầng chuyển nó lên đến Widget (đường liền); người dùng thao tác thì lệnh ghi đi xuống từng tầng (đường đứt). Widget không bao giờ chạm trực tiếp vào DAO hay database. `CsvSyncService` đọc file CSV rồi ghi vào database qua `SyncRepository`; `ExcelExportService` nhận dữ liệu từ `ExportController` (lấy qua Repository) và tạo file `.xlsx`.
@@ -175,8 +161,7 @@ sequenceDiagram
 
 Nếu database đã lưu xong nhưng file CSV bị khóa nên không dọn được, `SyncResult` mang một cảnh báo để người dùng xóa tay các dòng đã nhập, tránh nhập trùng.
 
-### 4.3. Các Quyết định Kỹ thuật & Bảo mật (Technical Decisions & Security)
-`<!-- Nhóm điền bảng các quyết định kỹ thuật, cách đảm bảo tính nguyên tử (Atomicity) khi đọc/xóa file CSV và các biện pháp bảo mật đã áp dụng -->`
+### 4.3. Quyết định kỹ thuật và bảo mật
 
 | Quyết định kỹ thuật / Bảo mật | Lý do lựa chọn | Cách kiểm chứng |
 | :--- | :--- | :--- |
@@ -194,9 +179,7 @@ Nếu database đã lưu xong nhưng file CSV bị khóa nên không dọn đư�
 
 ---
 
-## 5. Hướng dẫn Cài đặt & Chạy thử (Do nhóm hoàn thiện)
-
-> **Yêu cầu**: Nhóm cập nhật chính xác từng câu lệnh để Khách hàng có thể clone repo về và chạy thử thành công chỉ trong vài bước.
+## 5. Hướng dẫn cài đặt và chạy thử
 
 **Chuẩn bị máy Windows (một lần):**
 - Flutter SDK bản stable (nhóm dùng 3.50.1). Kiểm tra bằng `flutter doctor`: mục *Visual Studio - develop Windows apps* phải có dấu ✓.

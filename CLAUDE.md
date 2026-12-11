@@ -52,6 +52,11 @@ dart run build_runner build
 
 Chạy với dữ liệu mẫu: `flutter run -d windows --dart-define=SEED_MOCK=true`.
 
+Đóng gói bộ cài và bản zip vào `dist/` (cần Inno Setup 6.5+):
+`.\scripts\build-release.ps1`. Phát hành: đẩy tag `v*` lên `main`, xem README mục 5.3.
+Không đổi `CompanyName`/`ProductName` trong `windows/runner/Runner.rc` (tên thư mục
+dữ liệu) và `AppId` trong `installer/m0n3y.iss`.
+
 ## 5. Git & quy tắc commit (bắt buộc)
 
 - Làm việc trên repo gốc; **không push thẳng `main`**, không `git push --force`

@@ -181,6 +181,21 @@ Nếu database đã lưu xong nhưng file CSV bị khóa nên không dọn đư�
 
 ## 5. Hướng dẫn cài đặt và chạy thử
 
+### 5.1. Tải và cài đặt (người dùng)
+
+Cần Windows 10/11 64-bit. Không cần cài Flutter hay Visual Studio.
+
+1. Vào [trang Releases](https://github.com/guong-de-thay/m0n3y/releases), tải file `m0n3y-<phiên bản>-setup.exe`.
+2. Chạy file vừa tải. Bộ cài chưa được ký số nên Windows SmartScreen có thể chặn: bấm **Thông tin thêm** (*More info*) rồi **Vẫn chạy** (*Run anyway*).
+3. App được cài cho riêng tài khoản đang đăng nhập tại `%LOCALAPPDATA%\Programs\m0n3y`, không cần quyền admin. Bộ cài tạo lối tắt trong Start Menu và ngoài Desktop (có thể bỏ tick).
+
+- **Nâng cấp:** chạy bộ cài của bản mới, đè lên bản cũ.
+- **Gỡ cài đặt:** Settings > Apps > m0n3y, hoặc mục *Gỡ cài đặt m0n3y* trong Start Menu.
+- **Dữ liệu:** nằm ở `%APPDATA%\vn.m0n3y\m0n3y\m0n3y.sqlite`, tách khỏi thư mục cài. Nâng cấp hoặc gỡ app không xóa dữ liệu.
+- **Bản portable:** `m0n3y-<phiên bản>-portable-win-x64.zip` chỉ cần giải nén rồi chạy `m0n3y.exe`, không tạo lối tắt. Bản này dùng chung dữ liệu với bản cài.
+
+### 5.2. Chạy từ mã nguồn (người phát triển)
+
 **Chuẩn bị máy Windows (một lần):**
 - Flutter SDK bản stable (nhóm dùng 3.50.1). Kiểm tra bằng `flutter doctor`: mục *Visual Studio - develop Windows apps* phải có dấu ✓.
 - Visual Studio (bản Community là đủ) cài workload **Desktop development with C++**, gồm MSVC build tools x64/x86, C++ CMake tools for Windows và Windows 10/11 SDK. Thiếu workload này thì `flutter run -d windows` không build được.
@@ -206,6 +221,20 @@ flutter run -d windows --dart-define=SEED_MOCK=true
 ```
 
 Dữ liệu được lưu trong file `m0n3y.sqlite` ở thư mục dữ liệu ứng dụng của người dùng (AppData). Dữ liệu mẫu chỉ được nạp khi database còn trống.
+
+### 5.3. Đóng gói và phát hành
+
+Đóng gói thử trên máy (cần thêm Inno Setup 6.5 trở lên: `winget install JRSoftware.InnoSetup`):
+
+```powershell
+.\scripts\build-release.ps1   # kết quả nằm trong dist\
+```
+
+Phát hành bản mới:
+
+1. Tăng `version` trong `pubspec.yaml`, đưa lên `main` qua PR.
+2. Gắn tag trên `main` rồi đẩy lên: `git tag v1.0.0` và `git push origin v1.0.0`.
+3. Workflow `.github/workflows/release.yml` chạy test, build bộ cài và bản zip, rồi tạo GitHub Release. Tag có hậu tố (ví dụ `v1.0.0-mvp`) được đánh dấu là bản thử (pre-release). Phần số của tag phải trùng `version` trong `pubspec.yaml`.
 
 ---
 

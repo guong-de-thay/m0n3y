@@ -54,3 +54,6 @@ HANDOFF.md
 STUDY_REPORT.md
 graphify-out/
 .playwright-mcp/
+
+# Gói phát hành sinh bởi scripts/build-release.ps1
+/dist/

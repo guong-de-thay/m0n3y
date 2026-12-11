@@ -89,6 +89,9 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
+            // Do not change CompanyName or ProductName: path_provider builds
+            // the data folder %APPDATA%\<CompanyName>\<ProductName> from them,
+            // so existing users would lose sight of their database.
             VALUE "CompanyName", "vn.m0n3y" "\0"
             VALUE "FileDescription", "m0n3y" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"

@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  # PR đụng tới phần đóng gói thì build thử và tải artifact, không tạo release.
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'installer/**'
+      - 'scripts/build-release.ps1'
+      - 'windows/**'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: windows-installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # `choco upgrade` cài mới nếu chưa có. unzip: image Windows 20261207 không
+      # còn lệnh này mà flutter-action cần (actions/runner-images#15504).
+      - name: Cài unzip và Inno Setup
+        run: choco upgrade unzip innosetup -y --no-progress
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Cài dependency
+        run: flutter pub get
+
+      - name: Chạy test
+        if: github.ref_type == 'tag'
+        run: flutter test
+
+      - name: Build bộ cài và bản zip
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          $params = @{ BuildNumber = ${{ github.run_number }} }
+          if ($env:TAG) { $params.Version = $env:TAG -replace '^v', '' }
+          ./scripts/build-release.ps1 @params
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m0n3y-windows
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Tạo GitHub Release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $files = (Get-ChildItem dist/*).FullName
+          $extra = @()
+          # Tag có dấu gạch (v1.0.0-mvp) là bản thử.
+          if ($env:TAG -match '-') { $extra += '--prerelease' }
+          gh release create $env:TAG $files --verify-tag --title "m0n3y $env:TAG" --generate-notes @extra

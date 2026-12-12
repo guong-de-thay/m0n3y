@@ -118,6 +118,38 @@ void main() {
       expect(saved.single.expense.startYearMonth, '2026-12');
     });
 
+    testWidgets('form chặn số tiền vượt mức trần, nhận đúng mức trần', (
+      tester,
+    ) async {
+      await pumpDashboard(tester, DateTime(2026, 12, 15));
+      await openFixedTab(tester);
+      await tester.tap(find.byKey(const ValueKey('fixed_add_button')));
+      await flush(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('fixed_name_field')),
+        'Tiền nhà',
+      );
+      final amountField = find.byKey(const ValueKey('fixed_amount_field'));
+
+      await tester.enterText(amountField, '1000000000001');
+      await tester.tap(find.text('Lưu'));
+      await flush(tester);
+      expect(
+        find.text('Số tiền tối đa là 1.000.000.000.000 ₫.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(amountField, '1000000000000');
+      await tester.tap(find.text('Lưu'));
+      await flush(tester);
+
+      final saved = (await tester.runAsync(
+        () => db.fixedExpensesDao.getAll(),
+      ))!;
+      expect(saved.single.expense.amount, 1000000000000);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('form từ chối tên rỗng và số tiền rỗng', (tester) async {
       await pumpDashboard(tester, DateTime(2026, 12, 15));
       await openFixedTab(tester);

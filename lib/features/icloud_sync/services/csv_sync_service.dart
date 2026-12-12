@@ -5,6 +5,7 @@ import 'package:csv/csv.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/constants/default_categories.dart';
+import '../../../core/utils/amount.dart';
 import '../../../data/database/app_database.dart';
 import '../../../data/models/sync_models.dart';
 import '../../../data/repositories/sync_repository.dart';
@@ -20,7 +21,6 @@ class CsvSyncService {
 
   static const defaultMaxFileBytes = 5 * 1024 * 1024;
   static const csvHeader = 'Ngày,Loại,Danh mục,Số tiền,Ghi chú';
-  static const maxAmount = 1000000000000; // 1.000 tỷ VNĐ, chặn nhập nhầm.
 
   final SyncRepository _repository;
   final int maxFileBytes;

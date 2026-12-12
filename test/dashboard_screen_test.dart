@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m0n3y/data/database/app_database.dart';
@@ -140,6 +141,29 @@ void main() {
       expect(find.text('Chi lớn'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    // Dữ liệu nhập trước khi form có mức trần: các phép tính trục Y và phần
+    // trăm từng tràn int 64-bit. Mỗi dòng là (số tiền, khoảng chia đúng).
+    for (final (huge, step) in [
+      (5000000000000000000, 2e18),
+      (9223372036854775807, 5e18),
+    ]) {
+      testWidgets('số tiền $huge có sẵn trong DB không làm hỏng biểu đồ', (
+        tester,
+      ) async {
+        await tester.runAsync(() async {
+          await seedTx(DateTime(2026, 11, 2), huge, type: TxType.income);
+          await seedTx(DateTime(2026, 11, 3), 4000000000000000000);
+        });
+        await pumpDashboard(tester);
+
+        final chart = tester.widget<BarChart>(find.byType(BarChart));
+        expect(chart.data.gridData.horizontalInterval, step);
+        expect(chart.data.maxY, greaterThan(huge.toDouble()));
+        expect(find.text('100%'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('chưa có dữ liệu: hiện 0 ₫ và các trạng thái rỗng', (
       tester,

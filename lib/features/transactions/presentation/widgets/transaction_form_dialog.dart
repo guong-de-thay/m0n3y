@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/utils/amount.dart';
 import '../../../../core/utils/year_month.dart';
 import '../../../../data/database/app_database.dart';
 import '../../../../data/models/transaction_models.dart';
@@ -288,15 +289,7 @@ class _TransactionFormDialogState extends ConsumerState<TransactionFormDialog> {
                     suffixText: '₫',
                     border: OutlineInputBorder(),
                   ),
-                  validator: (value) {
-                    final raw = value?.trim() ?? '';
-                    if (raw.isEmpty) return 'Vui lòng nhập số tiền.';
-                    final parsed = int.tryParse(raw);
-                    if (parsed == null || parsed <= 0) {
-                      return 'Số tiền phải là số nguyên dương lớn hơn 0.';
-                    }
-                    return null;
-                  },
+                  validator: validateAmount,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(

@@ -251,6 +251,37 @@ void main() {
       expect(all.single.transaction.isNotable, isTrue);
     });
 
+    testWidgets('chặn số tiền vượt mức trần, nhận đúng mức trần', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      await tester.tap(find.text('Thêm giao dịch'));
+      await flushDb(tester);
+      final amountField = find.widgetWithText(TextFormField, 'Số tiền (VNĐ)');
+
+      // Số thứ hai vượt cả giới hạn int 64-bit.
+      for (final tooBig in ['1000000000001', '99999999999999999999']) {
+        await tester.enterText(amountField, tooBig);
+        await tester.tap(find.text('Lưu'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Số tiền tối đa là 1.000.000.000.000 ₫.'),
+          findsOneWidget,
+        );
+      }
+
+      await tester.enterText(amountField, '1000000000000');
+      await tester.tap(find.text('Lưu'));
+      await flushDb(tester);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      final all = await tester.runAsync(
+        () => container.read(transactionRepositoryProvider).getAllForExport(),
+      );
+      expect(all!.single.transaction.amount, 1000000000000);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('sửa giao dịch: cập nhật UI tức thì và giữ nguyên source', (
       tester,
     ) async {

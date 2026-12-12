@@ -41,14 +41,18 @@ class CashflowBarChartCard extends ConsumerWidget {
             return const _EmptyText('Chưa có giao dịch trong 6 tháng này.');
           }
           final interval = _niceInterval(maxValue);
-          final maxY = interval * ((maxValue + maxValue ~/ 10) ~/ interval + 1);
+          // Số khoảng chia, chừa 10% phía trên; tách phần dư để không tràn int.
+          final steps =
+              maxValue ~/ interval +
+              (maxValue % interval + maxValue ~/ 10) ~/ interval +
+              1;
           final labelStyle = theme.textTheme.labelSmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           );
 
           return BarChart(
             BarChartData(
-              maxY: maxY.toDouble(),
+              maxY: interval.toDouble() * steps,
               alignment: BarChartAlignment.spaceAround,
               borderData: FlBorderData(show: false),
               gridData: FlGridData(
@@ -259,9 +263,11 @@ class ExpenseBreakdownCard extends ConsumerWidget {
     return [...head, if (rest > 0) _Slice('Danh mục khác', rest, otherColor)];
   }
 
-  /// Phần trăm làm tròn, chỉ dùng số nguyên.
+  /// Phần trăm làm tròn, chỉ dùng số nguyên (BigInt để `* 100` không tràn).
   static int _percent(int part, int total) =>
-      (part * 100 + total ~/ 2) ~/ total;
+      ((BigInt.from(part) * BigInt.from(100) + BigInt.from(total ~/ 2)) ~/
+              BigInt.from(total))
+          .toInt();
 }
 
 class _Slice {
@@ -419,9 +425,10 @@ class _ErrorText extends StatelessWidget {
 
 /// Khoảng chia trục Y "đẹp" (1, 2, 5 × 10^k) để có khoảng 4 vạch lưới.
 int _niceInterval(int maxValue) {
-  final raw = (maxValue + 3) ~/ 4;
+  // Chia trước rồi mới so sánh để không phép tính nào vượt int 64-bit.
+  final raw = (maxValue - 1) ~/ 4 + 1;
   var magnitude = 1;
-  while (magnitude * 10 <= raw) {
+  while (magnitude <= raw ~/ 10) {
     magnitude *= 10;
   }
   for (final step in const [1, 2, 5]) {
